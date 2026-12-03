@@ -281,7 +281,20 @@ TODO-Falta informacion para complementar el resto de la informacion.
 # Diagrama de estados
 
 Representa los cambios de estado de los objetos principales del módulo. Se muestran los diagramas correspondientes a los objetos que poseen un ciclo de vida relevante.
-TODO-Falta informacion para complementar el resto de la informacion.
+
+# Diagrama de estados 1. Administración y ciclo de vida de las asignaturas
+
+Este diagrama representa el ciclo de vida de una asignatura, desde su registro y configuración académica hasta su activación, modificación o desactivación. Se muestran las etapas necesarias para registrar información general, créditos, seriación, organización curricular y temario, así como los estados que permiten consultar, actualizar y conservar la información histórica de las asignaturas.
+
+<img width="1808" height="1730" alt="Diagrama de Estados 1 Modulo 4" src="https://github.com/user-attachments/assets/66cc6b29-b81d-45e1-9a3e-c71c4c4e65ce" />
+
+# Diagrama de estados 2. Consulta y seguimiento de la trayectoria académica
+
+Este diagrama describe las opciones de consulta disponibles para el seguimiento de la trayectoria académica del estudiante. Incluye la búsqueda de asignaturas, consulta del mapa curricular, revisión del avance académico y visualización de asignaturas sugeridas, permitiendo acceder a información sobre materias, periodos, créditos, seriación y temarios.
+
+<img width="2173" height="1761" alt="m4_diagrama_estados_2" src="https://github.com/user-attachments/assets/62664e69-6f2b-4725-a5c9-1b9b8676de8b" />
+
+
 
 # Diagrama de clases
 
