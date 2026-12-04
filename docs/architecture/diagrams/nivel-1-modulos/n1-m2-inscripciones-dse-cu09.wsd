@@ -1,0 +1,50 @@
+@startuml
+skinparam dpi 200
+title UC09 - Consultar estado de inscripción (Secuencia)
+skinparam shadowing false
+skinparam backgroundColor White
+skinparam defaultFontName Arial
+skinparam ArrowColor #356BA0
+skinparam DefaultFontColor #1F3246
+skinparam BorderColor #356BA0
+skinparam NoteBackgroundColor #FFF0BD
+skinparam NoteBorderColor #DBA83F
+skinparam ParticipantBackgroundColor #DCEBFC
+skinparam ParticipantBorderColor #356BA0
+skinparam ActorBorderColor #356BA0
+skinparam ActorFontColor #1F3246
+skinparam LifeLineBorderColor #7DAAD5
+skinparam SequenceGroupBackgroundColor #F4F8FD
+skinparam SequenceGroupBorderColor #DBA83F
+skinparam StateBackgroundColor #DCEBFC
+skinparam StateBorderColor #356BA0
+skinparam ClassBackgroundColor #DCEBFC
+skinparam ClassBorderColor #356BA0
+skinparam ComponentBackgroundColor #DCEBFC
+skinparam ComponentBorderColor #356BA0
+skinparam PackageBackgroundColor #F5F9FD
+skinparam PackageBorderColor #356BA0
+skinparam UsecaseBackgroundColor #DCEBFC
+skinparam UsecaseBorderColor #356BA0
+
+actor Alumno
+boundary "Interfaz Alumnos / Inscripciones" as UI
+control "Servicio Inscripciones" as I
+participant "Periodos escolares" as P
+database "Inscripciones" as DB
+Alumno -> UI : Consultar estado del trámite
+UI -> I : consultarEstado(alumno, periodoSolicitado)
+alt Periodo no indicado
+ I -> P : consultarPeriodoVigente()
+ P --> I : periodo vigente
+end
+I -> DB : buscarPorAlumnoYPeriodo(alumno, periodo)
+DB --> I : folio, estado, detalle o sin registro
+alt No existe trámite
+ I --> UI : Sin inscripción registrada
+else Existe trámite
+ I --> UI : estado, folio y materias / grupos
+end
+UI --> Alumno : Mostrar estado
+
+@enduml

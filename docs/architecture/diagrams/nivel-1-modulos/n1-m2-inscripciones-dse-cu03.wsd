@@ -1,0 +1,67 @@
+@startuml
+skinparam dpi 200
+title UC03 - Confirmar inscripción (Secuencia)
+skinparam shadowing false
+skinparam backgroundColor White
+skinparam defaultFontName Arial
+skinparam ArrowColor #356BA0
+skinparam DefaultFontColor #1F3246
+skinparam BorderColor #356BA0
+skinparam NoteBackgroundColor #FFF0BD
+skinparam NoteBorderColor #DBA83F
+skinparam ParticipantBackgroundColor #DCEBFC
+skinparam ParticipantBorderColor #356BA0
+skinparam ActorBorderColor #356BA0
+skinparam ActorFontColor #1F3246
+skinparam LifeLineBorderColor #7DAAD5
+skinparam SequenceGroupBackgroundColor #F4F8FD
+skinparam SequenceGroupBorderColor #DBA83F
+skinparam StateBackgroundColor #DCEBFC
+skinparam StateBorderColor #356BA0
+skinparam ClassBackgroundColor #DCEBFC
+skinparam ClassBorderColor #356BA0
+skinparam ComponentBackgroundColor #DCEBFC
+skinparam ComponentBorderColor #356BA0
+skinparam PackageBackgroundColor #F5F9FD
+skinparam PackageBorderColor #356BA0
+skinparam UsecaseBackgroundColor #DCEBFC
+skinparam UsecaseBorderColor #356BA0
+
+actor Alumno
+boundary "Interfaz Inscripciones" as UI
+control "Servicio Inscripciones" as I
+participant "Periodos escolares" as P
+participant "Alumnos" as A
+participant "Materias" as M
+participant "Aulas y Grupos" as G
+database "Registro de inscripciones" as DB
+Alumno -> UI : Confirmar selección
+UI -> I : confirmarInscripcion(selección)
+I -> P : verificarVentanaYTurno(alumno, fecha)
+P --> I : resultado
+I -> A : verificarEstatusYConsultarHistorial(alumno)
+A --> I : estatus, historial oficial
+I -> M : validarRequisitos(materias, historial)
+M --> I : resultado de prerrequisitos
+I -> G : consultarHorariosYCupos(grupos)
+G --> I : horarios, cupos y ocupación
+I -> I : validarTraslapesYDisponibilidad()
+alt Alguna condición no se cumple
+ I --> UI : Rechazar con motivos
+else Validaciones preliminares correctas
+ I -> DB : Iniciar operación atómica
+ I -> G : revalidar cupos/bloquear disponibilidad
+ G --> I : disponibilidad garantizada o conflicto
+ alt Conflicto de último cupo
+  I -> DB : Revertir operación
+  I --> UI : Cupo agotado, ajustar selección
+ else Cupos garantizados
+  I -> DB : guardar Inscripcion y DetalleInscripcion
+  I -> DB : confirmar operación
+  I -> G : informar ocupación confirmada
+  I --> UI : folio y confirmación
+ end
+end
+UI --> Alumno : Mostrar resultado
+
+@enduml

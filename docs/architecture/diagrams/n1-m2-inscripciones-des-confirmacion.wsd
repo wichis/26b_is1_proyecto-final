@@ -1,0 +1,42 @@
+@startuml
+skinparam dpi 200
+title Proceso de Confirmación - Estado
+
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam defaultFontSize 13
+skinparam roundcorner 12
+
+skinparam ArrowColor #356BA0
+skinparam ArrowFontColor #1F3246
+skinparam stateBackgroundColor #DCEBFC
+skinparam stateBorderColor #356BA0
+skinparam stateFontColor #1F3246
+skinparam noteBackgroundColor #FFF0BD
+skinparam noteBorderColor #DBA83F
+
+hide empty description
+
+state "Solicitada" as Solicitada
+state "En validación" as Validacion
+state "Registrando" as Registro
+state "Rechazada" as Rechazada
+state "Confirmada" as Confirmada
+
+[*] --> Solicitada : alumno solicita confirmar
+
+Solicitada --> Validacion : iniciar verificaciones
+
+Validacion --> Rechazada : validación fallida
+
+Validacion --> Registro : validaciones correctas
+
+Registro --> Confirmada : guardar grupos y folio\n[transacción completada]
+
+Registro --> Rechazada : error de registro\n[revertir transacción]
+
+Rechazada --> [*] : informar motivo
+Confirmada --> [*] : mostrar comprobante
+
+@enduml

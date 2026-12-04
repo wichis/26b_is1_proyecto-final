@@ -1,0 +1,46 @@
+@startuml
+skinparam dpi 200
+title UC07 - Validar traslape de horario (Secuencia)
+skinparam shadowing false
+skinparam backgroundColor White
+skinparam defaultFontName Arial
+skinparam ArrowColor #356BA0
+skinparam DefaultFontColor #1F3246
+skinparam BorderColor #356BA0
+skinparam NoteBackgroundColor #FFF0BD
+skinparam NoteBorderColor #DBA83F
+skinparam ParticipantBackgroundColor #DCEBFC
+skinparam ParticipantBorderColor #356BA0
+skinparam ActorBorderColor #356BA0
+skinparam ActorFontColor #1F3246
+skinparam LifeLineBorderColor #7DAAD5
+skinparam SequenceGroupBackgroundColor #F4F8FD
+skinparam SequenceGroupBorderColor #DBA83F
+skinparam StateBackgroundColor #DCEBFC
+skinparam StateBorderColor #356BA0
+skinparam ClassBackgroundColor #DCEBFC
+skinparam ClassBorderColor #356BA0
+skinparam ComponentBackgroundColor #DCEBFC
+skinparam ComponentBorderColor #356BA0
+skinparam PackageBackgroundColor #F5F9FD
+skinparam PackageBorderColor #356BA0
+skinparam UsecaseBackgroundColor #DCEBFC
+skinparam UsecaseBorderColor #356BA0
+
+control "Servicio Inscripciones" as I
+participant "Aulas y Grupos" as G
+I -> G : consultarHorarios(gruposSeleccionados)
+G --> I : día, inicio y fin de cada grupo
+I -> I : ordenar horarios por día
+loop Cada par de bloques del mismo día
+ I -> I : comprobar inicioA < finB y inicioB < finA
+ opt Coincidencia temporal
+  I -> I : registrar conflicto entre grupos
+ end
+end
+alt Existen conflictos
+ I --> I : Resultado inválido y detalle
+else No hay traslapes
+ I --> I : Resultado válido
+end
+@enduml

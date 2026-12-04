@@ -1,0 +1,113 @@
+@startuml
+skinparam dpi 200
+title Diagrama de Clases - Módulo 2: Inscripciones
+
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam backgroundColor #FFFFFF
+skinparam ClassBackgroundColor #DCEBFC
+skinparam ClassBorderColor #356BA0
+skinparam ClassFontColor #1F3246
+skinparam ArrowColor #356BA0
+skinparam NoteBackgroundColor #FFF0BD
+skinparam NoteBorderColor #DBA83F
+skinparam linetype ortho
+skinparam nodesep 45
+skinparam ranksep 55
+
+together {
+  enum TipoInscripcion {
+    INSCRIPCION
+    REINSCRIPCION
+  }
+
+  enum EstadoInscripcion {
+    CONFIRMADA
+  }
+
+  enum EstadoSeleccion {
+    EN_PREPARACION
+    CONFIRMADA
+  }
+}
+
+together {
+  class SeleccionPreliminar {
+    - idSeleccion: int
+    - matricula: String
+    - idPeriodo: int
+    - estado: EstadoSeleccion
+    + agregarGrupo(idGrupo: int): boolean
+    + quitarGrupo(idGrupo: int): void
+    + validarSeleccion(): boolean
+  }
+
+  class DetalleSeleccion {
+    - idDetalleSeleccion: int
+    - idGrupo: int
+    + validarDuplicidad(): boolean
+  }
+}
+
+together {
+  class Inscripcion {
+    - idInscripcion: int
+    - folio: String
+    - matricula: String
+    - idPeriodo: int
+    - tipo: TipoInscripcion
+    - fechaRegistro: DateTime
+    - estado: EstadoInscripcion
+    + generarFolio(): String
+    + confirmar(): boolean
+    + consultarEstado(): EstadoInscripcion
+    + generarComprobante(): String
+  }
+
+  class DetalleInscripcion {
+    - idDetalle: int
+    - idInscripcion: int
+    - idGrupo: int
+    - fechaRegistro: DateTime
+    + validarDuplicidad(): boolean
+    + consultarDetalle(): String
+  }
+}
+
+together {
+  class ServicioInscripciones {
+    + consultarOferta(): void
+    + confirmarSeleccion(): Inscripcion
+    + consultarEstado(): EstadoInscripcion
+    + generarComprobante(): String
+    + consultarReporteInscritos(): void
+  }
+
+  class ValidadorInscripcion {
+    + verificarVentana(): boolean
+    + verificarTurno(): boolean
+    + validarEstatusAlumno(): boolean
+    + validarRequisitos(): boolean
+    + validarCupo(): boolean
+    + validarTraslapes(): boolean
+    + validarInscripcion(): boolean
+  }
+}
+
+ServicioInscripciones -[hidden]down-> SeleccionPreliminar
+SeleccionPreliminar -[hidden]down-> Inscripcion
+
+SeleccionPreliminar "1" *-- "0..*" DetalleSeleccion : contiene
+Inscripcion "1" *-- "1..*" DetalleInscripcion : contiene
+SeleccionPreliminar "1" ..> "0..1" Inscripcion : origina
+
+ServicioInscripciones ..> SeleccionPreliminar : gestiona
+ServicioInscripciones ..> ValidadorInscripcion : solicita validacion
+ServicioInscripciones ..> Inscripcion : registra y consulta
+ValidadorInscripcion ..> SeleccionPreliminar : valida grupos
+ValidadorInscripcion ..> Inscripcion : verifica duplicados
+
+@enduml

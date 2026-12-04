@@ -1,0 +1,74 @@
+
+@startuml
+skinparam dpi 200
+title Diagrama Entidad-Relación - Módulo 2: Inscripciones
+
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam backgroundColor #FFFFFF
+skinparam ArrowColor #356BA0
+skinparam linetype ortho
+
+skinparam ClassBackgroundColor #DCEBFC
+skinparam ClassBorderColor #356BA0
+skinparam ClassFontColor #1F3246
+
+skinparam NoteBackgroundColor #FFF0BD
+skinparam NoteBorderColor #DBA83F
+
+hide circle
+hide methods
+hide stereotypes
+
+entity "INSCRIPCION" as Inscripcion {
+  * idInscripcion : int <<PK>>
+  --
+  folio : String <<UK>>
+  matricula : String
+  idPeriodo : int
+  tipoInscripcion : String
+  fechaRegistro : DateTime
+  estado : String
+}
+
+entity "DETALLE_INSCRIPCION" as DetalleInscripcion {
+  * idDetalle : int <<PK>>
+  --
+  idInscripcion : int <<FK>>
+  idGrupo : int
+  fechaRegistro : DateTime
+}
+
+entity "SELECCION_PRELIMINAR" as Seleccion {
+  * idSeleccion : int <<PK>>
+  --
+  matricula : String
+  idPeriodo : int
+  estado : String
+}
+
+entity "DETALLE_SELECCION" as DetalleSeleccion {
+  * idDetalleSeleccion : int <<PK>>
+  --
+  idSeleccion : int <<FK>>
+  idGrupo : int
+}
+
+
+Inscripcion "1" *-- "1..*" DetalleInscripcion : contiene
+
+Seleccion "1" *-- "0..*" DetalleSeleccion : contiene
+
+Seleccion "0..1" ..> "0..1" Inscripcion : origina
+
+
+note right of Inscripcion
+  Una inscripción confirmada
+  debe contener al menos
+  un grupo registrado.
+end note
+
+@enduml

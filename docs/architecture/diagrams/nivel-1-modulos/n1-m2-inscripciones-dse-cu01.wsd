@@ -1,0 +1,51 @@
+@startuml
+skinparam dpi 200
+title CU01 - Consultar oferta académica (Secuencia)
+skinparam shadowing false
+skinparam backgroundColor White
+skinparam defaultFontName Arial
+skinparam ArrowColor #356BA0
+skinparam DefaultFontColor #1F3246
+skinparam BorderColor #356BA0
+skinparam NoteBackgroundColor #FFF0BD
+skinparam NoteBorderColor #DBA83F
+skinparam ParticipantBackgroundColor #DCEBFC
+skinparam ParticipantBorderColor #356BA0
+skinparam ActorBorderColor #356BA0
+skinparam ActorFontColor #1F3246
+skinparam LifeLineBorderColor #7DAAD5
+skinparam SequenceGroupBackgroundColor #F4F8FD
+skinparam SequenceGroupBorderColor #DBA83F
+skinparam StateBackgroundColor #DCEBFC
+skinparam StateBorderColor #356BA0
+skinparam ClassBackgroundColor #DCEBFC
+skinparam ClassBorderColor #356BA0
+skinparam ComponentBackgroundColor #DCEBFC
+skinparam ComponentBorderColor #356BA0
+skinparam PackageBackgroundColor #F5F9FD
+skinparam PackageBorderColor #356BA0
+skinparam UsecaseBackgroundColor #DCEBFC
+skinparam UsecaseBorderColor #356BA0
+
+actor Alumno
+boundary "Interfaz de Inscripciones" as UI
+control "Servicio Inscripciones" as I
+participant "Periodos escolares" as P
+participant "Materias" as M
+participant "Aulas y Grupos" as G
+Alumno -> UI : Consultar oferta académica
+UI -> I : consultarOferta()
+I -> P : consultarPeriodoVigente()
+P --> I : periodo o ausencia
+alt No hay periodo consultable
+ I --> UI : Sin oferta para el periodo
+else Existe periodo
+ I -> G : consultarGruposOfertados(periodo)
+ G --> I : grupos, profesores, horarios, cupos
+ I -> M : consultarMateriasDeGrupos(grupos)
+ M --> I : claves, nombres y créditos
+ I -> I : calcular lugares disponibles
+ I --> UI : oferta y disponibilidad
+end
+UI --> Alumno : Mostrar resultado
+@enduml

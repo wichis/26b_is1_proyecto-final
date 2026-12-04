@@ -1,0 +1,99 @@
+@startuml
+skinparam dpi 200
+title Nivel 1 - Módulo 2: Inscripciones
+
+left to right direction
+
+skinparam dpi 180
+skinparam shadowing false
+skinparam roundcorner 12
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam defaultTextAlignment center
+skinparam componentStyle rectangle
+skinparam backgroundColor #FFFFFF
+skinparam ArrowColor #356BA0
+skinparam defaultFontColor #1F3246
+
+skinparam rectangleBorderColor #356BA0
+skinparam componentBorderColor #356BA0
+skinparam databaseBorderColor #DBA83F
+skinparam noteBackgroundColor #FFF0BD
+skinparam noteBorderColor #DBA83F
+
+
+actor "Alumno" as AL
+actor "Personal de\nControl Escolar" as CE
+actor "Coordinador\nAcadémico" as CO
+
+
+component "Periodos\nEscolares" as PER #DCEBFC
+component "Alumnos" as MA #DCEBFC
+component "Asignaturas" as ASIG #DCEBFC
+component "Aulas / Grupos" as GRU #DCEBFC
+component "Calificaciones" as CAL #DCEBFC
+component "Calendario\nde Exámenes" as EXA #DCEBFC
+component "Autenticación" as AUTH #DCEBFC
+
+
+frame "Módulo 2: Inscripciones" {
+
+  rectangle "Interfaz Web\nFront-end" as UI #D6EAF8
+
+  rectangle "API REST\nBack-end" as API #D6EAF8
+
+  frame "Subsistemas funcionales" {
+
+    rectangle "Consulta y selección\nCU01 - CU02" as SEL #EBF5FB
+
+    rectangle "Validación de acceso\nCU04" as ACC #EBF5FB
+
+    rectangle "Validación académica,\ncupos y horarios\nCU05 - CU07" as VAL #EBF5FB
+
+    rectangle "Confirmar inscripción\nCU03" as REG #EBF5FB
+
+    rectangle "Consultas, reportes\ny comprobantes\nCU08 - CU10" as CONS #EBF5FB
+  }
+
+  database "BD Inscripciones\ny Detalles" as BD #FFF0BD
+}
+
+
+AL --> UI : seleccionar y confirmar\ninscripción
+AL --> UI : consultar estado\ny comprobante
+
+CE --> UI : consultar reportes
+CO --> UI : consultar reportes\nautorizados
+
+
+UI --> API : HTTPS / REST
+
+API --> SEL : consultar oferta
+API --> ACC : verificar acceso
+API --> VAL : validar selección
+API --> REG : confirmar registro
+API --> CONS : consultar información
+
+REG --> BD : guardar inscripción
+CONS --> BD : consultar registros
+
+API --> AUTH : validar sesión\ny permisos
+
+ACC --> PER : consultar periodo\ny ventana
+ACC --> MA : consultar estatus
+
+SEL --> ASIG : consultar materias
+SEL --> GRU : consultar grupos
+
+VAL --> ASIG : consultar requisitos
+VAL --> GRU : validar cupos\ny horarios
+VAL --> CAL : consultar acreditaciones\noficiales
+
+REG --> GRU : ocupación confirmada
+CONS --> CAL : inscritos por grupo
+CONS --> EXA : carga académica\ny grupos inscritos
+note bottom of BD
+  Solo almacena información
+  propia de Inscripciones.
+end note
+@enduml

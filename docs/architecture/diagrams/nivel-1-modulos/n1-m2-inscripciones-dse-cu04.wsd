@@ -1,0 +1,56 @@
+@startuml
+skinparam dpi 200
+title UC04 - Verificar ventana y turno (Secuencia)
+skinparam shadowing false
+skinparam backgroundColor White
+skinparam defaultFontName Arial
+skinparam ArrowColor #356BA0
+skinparam DefaultFontColor #1F3246
+skinparam BorderColor #356BA0
+skinparam NoteBackgroundColor #FFF0BD
+skinparam NoteBorderColor #DBA83F
+skinparam ParticipantBackgroundColor #DCEBFC
+skinparam ParticipantBorderColor #356BA0
+skinparam ActorBorderColor #356BA0
+skinparam ActorFontColor #1F3246
+skinparam LifeLineBorderColor #7DAAD5
+skinparam SequenceGroupBackgroundColor #F4F8FD
+skinparam SequenceGroupBorderColor #DBA83F
+skinparam StateBackgroundColor #DCEBFC
+skinparam StateBorderColor #356BA0
+skinparam ClassBackgroundColor #DCEBFC
+skinparam ClassBorderColor #356BA0
+skinparam ComponentBackgroundColor #DCEBFC
+skinparam ComponentBorderColor #356BA0
+skinparam PackageBackgroundColor #F5F9FD
+skinparam PackageBorderColor #356BA0
+skinparam UsecaseBackgroundColor #DCEBFC
+skinparam UsecaseBorderColor #356BA0
+
+actor Alumno
+boundary "Interfaz Inscripciones" as UI
+control "Servicio Inscripciones" as I
+participant "Periodos escolares" as P
+participant "Alumnos" as A
+Alumno -> UI : Solicitar verificación para inscribirse
+UI -> I : verificarAccesoAlTramite()
+I -> P : consultarPeriodoYVentanaInscripcion(fechaActual)
+P --> I : periodo, inicio, fin, estado
+alt Periodo no activo o ventana no vigente
+ I --> UI : Tramite no habilitado
+else Ventana habilitada
+ I -> A : obtenerEstatusYDatos(alumno)
+ A --> I : matricula, estatus y datos de turno si existen
+ alt Estatus no autorizado
+  I --> UI : Tramite no permitido por estatus
+ else Estatus autorizado
+  opt La institución asigna turnos
+   I -> P : verificarReglaDeTurno(alumno, fecha)
+   P --> I : resultado de turno
+  end
+  I --> UI : Autorizado o motivo de rechazo
+ end
+end
+UI --> Alumno : Mostrar resultado
+
+@enduml
