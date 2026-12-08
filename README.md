@@ -111,10 +111,10 @@ El acceso inicia con la cuenta institucional. La navegación se organiza por rol
 | Documento | Responsabilidad |
 |---|---|
 | [Alumnos](modulos/m1_alumnos.md) | Trayectoria y consultas personales |
-| [Inscripciones](modulos/modulo-inscripciones.md) | Selección e inscripción en grupos |
-| [Periodo escolar](modulos/m02_periodo.md) | Vigencia y Ventana de captura |
+| [Inscripciones](modulos/m2_inscripciones.md) | Selección e inscripción en grupos |
+| [Periodo escolar](modulos/m10_periodo.md) | Vigencia y Ventana de captura |
 | [Profesores](modulos/m3_profesores.md) | Plantilla y perfiles |
-| [Materias](modulos/m4_asignaturas.md) | Información académica y plan de estudios |
+| [Materias](docs/modulos/m4_asignaturas.md) | Información académica y plan de estudios |
 | [M5 · Calendario de exámenes](modulos/m5_calendarioExs.md) | Programación de evaluaciones |
 | [M6 · Registro de calificaciones](docs/modulos/m6_calificaciones.md) | Asistencia, actas, revisión y rectificación |
 | [M8 · Aulas](modulos/m8_Aulas.md) | Asignación y disponibilidad de espacios |
