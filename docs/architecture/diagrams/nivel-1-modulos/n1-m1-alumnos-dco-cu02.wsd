@@ -1,0 +1,49 @@
+@startuml
+title Componentes UC-02: Consultar alumnos
+
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam defaultFontColor #172B4D
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam ArrowColor #334E68
+skinparam note {
+  BackgroundColor #FFF3D6
+  BorderColor #A87824
+  FontColor #543B13
+}
+skinparam actor {
+  BackgroundColor #D8E9FA
+  BorderColor #285A92
+  FontColor #173B65
+}
+skinparam component {
+  BackgroundColor #D8EFE6
+  BorderColor #217361
+  FontColor #164D42
+}
+skinparam database {
+  BackgroundColor #FCE0C9
+  BorderColor #A65320
+  FontColor #653511
+}
+skinparam rectangle {
+  BackgroundColor #EAF2FA
+  BorderColor #285A92
+  FontColor #173B65
+}
+
+actor "Personal de\ncontrol escolar" as ControlEscolar
+rectangle "Módulo 1: Alumnos" {
+  component "Interfaz Web" as UI
+  component "Controlador de Alumnos" as CtrlAlumnos
+  database "Base de Datos" as BD
+}
+ControlEscolar --> UI : Filtros de búsqueda
+UI --> CtrlAlumnos : consultarAlumnos(filtros)
+CtrlAlumnos --> BD : leer ALUMNO
+BD --> CtrlAlumnos : Lista de alumnos
+CtrlAlumnos --> UI : Tabla o detalle
+UI --> ControlEscolar : Resultados
+@enduml

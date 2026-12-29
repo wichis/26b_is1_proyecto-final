@@ -1,0 +1,71 @@
+@startuml
+title Actividad UC-01: Registrar alumno y generar matrícula
+
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam defaultFontColor #172B4D
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam ArrowColor #334E68
+skinparam note {
+  BackgroundColor #FFF3D6
+  BorderColor #A87824
+  FontColor #543B13
+}
+skinparam activity {
+  BackgroundColor #FFF0CF
+  BorderColor #A87824
+  FontColor #543B13
+  DiamondBackgroundColor #D8E9FA
+  DiamondBorderColor #285A92
+  DiamondFontColor #173B65
+  StartColor #285A92
+  EndColor #285A92
+}
+skinparam swimlane {
+  BorderColor #285A92
+  TitleBackgroundColor #D8E9FA
+  TitleFontColor #173B65
+}
+
+|Personal de control escolar|
+start
+:Acceder a Interfaz Web;
+:Ingresar datos personales\ny académicos;
+:Presionar "Registrar alumno";
+|Sistema|
+:Validar campos obligatorios;
+if (¿Campos válidos?) then (No)
+  :Mostrar error de validación;
+  stop
+endif
+:Validar CURP única;
+if (¿CURP duplicada?) then (Sí)
+  :Mostrar error de duplicidad;
+  stop
+else (No)
+  :Validar plan de estudios;
+  if (¿Plan válido?) then (No)
+    :Mostrar error de plan;
+    stop
+  else (Sí)
+    :Solicitar vinculación a Módulo 11;
+    :Recibir idUsuario o rechazo;
+    if (¿Vinculación válida?) then (No)
+      :Mostrar error de vinculación;
+      stop
+    endif
+    :Generar matrícula única;
+    :Escribir ALUMNO\n(idUsuario, estatus=ACTIVO);
+    :Escribir BITACORA_ESTATUS\n(alta, responsable);
+    :Confirmar transacción de alta;
+    if (¿Alta confirmada?) then (No)
+      :Revertir cambios parciales y mostrar error;
+      stop
+    endif
+    :Mostrar confirmación\ncon matrícula;
+    stop
+  endif
+endif
+@enduml

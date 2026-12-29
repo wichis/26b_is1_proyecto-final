@@ -1,0 +1,92 @@
+@startuml
+title Secuencia UC-05: Iniciar Sesión con Biometría
+
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam defaultFontColor #172B4D
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam ArrowColor #334E68
+skinparam note {
+  BackgroundColor #FFF3D6
+  BorderColor #A87824
+  FontColor #543B13
+}
+skinparam sequenceMessageAlign center
+skinparam actor {
+  BackgroundColor #D8E9FA
+  BorderColor #285A92
+  FontColor #173B65
+}
+skinparam participant {
+  BackgroundColor #E9DDF8
+  BorderColor #74539A
+  FontColor #432D66
+}
+skinparam database {
+  BackgroundColor #FCE0C9
+  BorderColor #A65320
+  FontColor #653511
+}
+skinparam sequence {
+  LifeLineBorderColor #61738B
+  LifeLineBackgroundColor #F8FAFC
+  GroupBackgroundColor #EAF2FA
+  GroupBorderColor #285A92
+  GroupHeaderFontColor #173B65
+}
+
+actor "Usuario" as Usuario
+participant "VistaLogin" as VistaLogin
+participant "WebAuthn /\nSDK nativo" as WebAuthn
+participant "ControladorAutenticacion" as Controlador
+participant "ValidadorBiometria" as ValidadorBio
+participant "Usuario\n(Módulo 11)" as UsuarioM11
+participant "Sesion" as Sesion
+participant "BitacoraAcceso" as Bitacora
+participant "VistaPanelPrincipal\n(Módulo 12: Menú)" as Panel
+participant "CredencialBiometrica" as CredBio
+participant "IntentoFallido" as Intento
+Usuario -> VistaLogin : Selecciona "Iniciar sesión con biometría"
+VistaLogin -> Controlador : solicitarDesafío()
+Controlador --> VistaLogin : desafío de un solo uso
+VistaLogin -> WebAuthn : solicitarCredencialBiometrica(desafío)
+alt Usuario cancela o biometría falla
+  WebAuthn --> VistaLogin : Error o cancelación
+  VistaLogin -> Controlador : notificarFalloBiometrico()
+  Controlador -> Bitacora : registrar("Inicio biométrico fallido", exito=false)
+  VistaLogin --> Usuario : Mensaje de error / usar contraseña
+else Dispositivo autoriza la operación
+  WebAuthn --> VistaLogin : prueba criptográfica
+  VistaLogin -> Controlador : iniciarSesionBiometria(prueba)
+  Controlador -> ValidadorBio : validarBiometria(prueba, desafío)
+  ValidadorBio -> CredBio : verificarFirmaYContador(prueba)
+  CredBio --> ValidadorBio : resultado e idUsuario
+  ValidadorBio --> Controlador : resultado de validación
+  alt Credencial biométrica inválida
+    Controlador -> Bitacora : registrar("Inicio biométrico fallido", exito=false)
+    Controlador --> VistaLogin : Error genérico
+    VistaLogin --> Usuario : Usar contraseña
+  else Credencial válida
+    Controlador -> UsuarioM11 : consultarUsuario(idUsuario)
+    UsuarioM11 --> Controlador : estado y roles autorizados
+    Controlador -> Intento : consultarBloqueo(idUsuario)
+    Intento --> Controlador : bloqueado
+    alt Cuenta no habilitada o bloqueada
+      Controlador -> Bitacora : registrar("Inicio biométrico fallido", exito=false)
+      Controlador --> VistaLogin : Acceso denegado
+      VistaLogin --> Usuario : Mensaje de error
+    else Cuenta habilitada y no bloqueada
+      Controlador -> Intento : reiniciar()
+      Controlador -> CredBio : actualizarContadorSiAplica()
+      Controlador -> Sesion : crear(idUsuario, rolActivo)
+      Sesion --> Controlador : Sesion {idSesion, estado=Activa}
+      Controlador -> Bitacora : registrar("Inicio biométrico exitoso", exito=true)
+      Controlador --> VistaLogin : Sesión activa
+      VistaLogin -> Panel : redirigir(idSesion, rolActivo)
+      Panel --> Usuario : VistaPanelPrincipal
+    end
+  end
+end
+@enduml

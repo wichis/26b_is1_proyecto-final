@@ -1,0 +1,79 @@
+@startuml
+title Secuencia UC-08: Descargar constancia de estudios (PDF)
+
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam defaultFontColor #172B4D
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam ArrowColor #334E68
+skinparam note {
+  BackgroundColor #FFF3D6
+  BorderColor #A87824
+  FontColor #543B13
+}
+skinparam sequenceMessageAlign center
+skinparam actor {
+  BackgroundColor #D8E9FA
+  BorderColor #285A92
+  FontColor #173B65
+}
+skinparam participant {
+  BackgroundColor #E9DDF8
+  BorderColor #74539A
+  FontColor #432D66
+}
+skinparam database {
+  BackgroundColor #FCE0C9
+  BorderColor #A65320
+  FontColor #653511
+}
+skinparam sequence {
+  LifeLineBorderColor #61738B
+  LifeLineBackgroundColor #F8FAFC
+  GroupBackgroundColor #EAF2FA
+  GroupBorderColor #285A92
+  GroupHeaderFontColor #173B65
+}
+
+actor "Alumno" as Alumno
+participant "Interfaz Web" as UI
+participant "Controlador de Documentos" as CtrlDocs
+participant "Validador de Requisitos" as ValReq
+participant "Módulo 10:\nPeriodo" as Periodo
+participant "Módulo 2:\nInscripciones" as Inscripciones
+participant "Generador de PDF" as GenPDF
+database "Base de Datos" as BD
+Alumno -> UI : Solicita constancia
+UI -> CtrlDocs : generarConstancia()
+CtrlDocs -> CtrlDocs : obtener idUsuario de sesión autenticada
+CtrlDocs -> BD : resolver expediente por idUsuario
+BD --> CtrlDocs : idAlumno propio o no encontrado
+alt Sin expediente propio
+  CtrlDocs --> UI : Acceso denegado
+  UI --> Alumno : Mensaje de error
+else Expediente propio
+CtrlDocs -> ValReq : validarRequisitos(idAlumno)
+ValReq -> BD : verificar estatus ACTIVO
+BD --> ValReq : estatus
+ValReq -> Periodo : verificar periodo activo
+Periodo --> ValReq : Estado y clave de periodo
+ValReq -> Inscripciones : verificar inscripción vigente
+Inscripciones --> ValReq : Resultado de consulta
+alt Requisitos no cumplidos
+  ValReq --> CtrlDocs : Requisitos incumplidos
+  CtrlDocs --> UI : Rechazo con motivo
+  UI --> Alumno : Aviso de restricción
+else Requisitos cumplidos
+  ValReq --> CtrlDocs : Requisitos OK
+  CtrlDocs -> BD : reservar folio único
+BD --> CtrlDocs : folio
+CtrlDocs -> GenPDF : generarPDF(idAlumno, folio)
+  GenPDF --> CtrlDocs : PDF generado
+  CtrlDocs -> BD : registrar CONSTANCIA_ESTUDIOS\ncon folio único
+  CtrlDocs --> UI : PDF listo
+  UI --> Alumno : Descarga del archivo
+end
+end
+@enduml

@@ -1,0 +1,59 @@
+@startuml
+title Casos de Uso - Módulo Alumnos
+
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam defaultFontColor #172B4D
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam ArrowColor #334E68
+skinparam note {
+  BackgroundColor #FFF3D6
+  BorderColor #A87824
+  FontColor #543B13
+}
+skinparam actor {
+  BackgroundColor #D8E9FA
+  BorderColor #285A92
+  FontColor #173B65
+}
+skinparam usecase {
+  BackgroundColor #FFF0CF
+  BorderColor #A87824
+  FontColor #543B13
+}
+skinparam rectangle {
+  BackgroundColor #EAF2FA
+  BorderColor #285A92
+  FontColor #173B65
+}
+skinparam nodesep 22
+skinparam ranksep 35
+
+left to right direction
+actor "Personal de\ncontrol escolar" as ControlEscolar
+actor "Alumno" as Alumno
+rectangle "Módulo 1: Alumnos" {
+  usecase "UC-01\nRegistrar alumno y\ngenerar matrícula" as UC1
+  usecase "UC-02\nConsultar alumnos" as UC2
+  usecase "UC-03\nModificar datos\nacadémicos" as UC3
+  usecase "UC-04\nCambiar estatus /\nDar de baja" as UC4
+  usecase "UC-05\nConsultar datos personales\ny académicos" as UC5
+  usecase "UC-06\nEditar datos de contacto\ny domicilio" as UC6
+  usecase "UC-07\nConsultar historial\nacadémico (Kárdex)" as UC7
+  usecase "UC-08\nDescargar constancia\nde estudios (PDF)" as UC8
+}
+ControlEscolar --> UC1
+ControlEscolar --> UC2
+ControlEscolar --> UC3
+ControlEscolar --> UC4
+Alumno --> UC5
+Alumno --> UC6
+Alumno --> UC7
+Alumno --> UC8
+note bottom of ControlEscolar
+  Administrador escolar supervisa desde Usuarios.
+  No ejecuta casos de uso de Alumnos.
+end note
+@enduml

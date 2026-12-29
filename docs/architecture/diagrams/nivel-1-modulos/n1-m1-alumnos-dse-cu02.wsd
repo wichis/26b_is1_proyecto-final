@@ -1,0 +1,55 @@
+@startuml
+title Secuencia UC-02: Consultar alumnos
+
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam defaultFontColor #172B4D
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam ArrowColor #334E68
+skinparam note {
+  BackgroundColor #FFF3D6
+  BorderColor #A87824
+  FontColor #543B13
+}
+skinparam sequenceMessageAlign center
+skinparam actor {
+  BackgroundColor #D8E9FA
+  BorderColor #285A92
+  FontColor #173B65
+}
+skinparam participant {
+  BackgroundColor #E9DDF8
+  BorderColor #74539A
+  FontColor #432D66
+}
+skinparam database {
+  BackgroundColor #FCE0C9
+  BorderColor #A65320
+  FontColor #653511
+}
+skinparam sequence {
+  LifeLineBorderColor #61738B
+  LifeLineBackgroundColor #F8FAFC
+  GroupBackgroundColor #EAF2FA
+  GroupBorderColor #285A92
+  GroupHeaderFontColor #173B65
+}
+
+actor "Personal de\ncontrol escolar" as ControlEscolar
+participant "Interfaz Web" as UI
+participant "Controlador de Alumnos" as CtrlAlumnos
+database "Base de Datos" as BD
+ControlEscolar -> UI : Ingresa filtros\n(matrícula, nombre, carrera)
+UI -> CtrlAlumnos : consultarAlumnos(filtros)
+CtrlAlumnos -> BD : leer ALUMNO\ncon filtros
+BD --> CtrlAlumnos : Lista de alumnos
+alt Sin resultados
+  CtrlAlumnos --> UI : Sin resultados
+  UI --> ControlEscolar : Mensaje "Sin resultados"
+else Con resultados
+  CtrlAlumnos --> UI : Tabla de resultados
+  UI --> ControlEscolar : Tabla o detalle
+end
+@enduml

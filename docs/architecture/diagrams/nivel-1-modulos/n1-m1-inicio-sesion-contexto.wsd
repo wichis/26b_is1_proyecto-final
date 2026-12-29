@@ -1,0 +1,70 @@
+@startuml
+title Contexto de nivel 1 - Inicio de Sesión
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam defaultFontColor #172B4D
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam ArrowColor #334E68
+skinparam note {
+  BackgroundColor #FFF3D6
+  BorderColor #A87824
+  FontColor #543B13
+}
+skinparam actor {
+  BackgroundColor #D8E9FA
+  BorderColor #285A92
+  FontColor #173B65
+}
+skinparam component {
+  BackgroundColor #D8EFE6
+  BorderColor #217361
+  FontColor #164D42
+}
+skinparam database {
+  BackgroundColor #FCE0C9
+  BorderColor #A65320
+  FontColor #653511
+}
+skinparam rectangle {
+  BackgroundColor #EAF2FA
+  BorderColor #285A92
+  FontColor #173B65
+}
+
+left to right direction
+actor "Usuario" as U
+component "Autenticador WebAuthn / SDK" as Bio
+component "Usuarios (M11)" as Usuarios
+component "Menú y otros módulos" as Modulos
+component "Correo institucional" as SMTP
+rectangle "Módulo 1: Inicio de Sesión" {
+  component "Autenticación y bloqueo" as P1
+  component "Gestión de sesiones (15 min)" as P2
+  component "Cambio y recuperación de contraseña" as P3
+  component "Auditoría" as P4
+  database "Credencial, CredencialBiometrica,\nIntentoFallido" as D1
+  database "Sesion" as D2
+  database "TokenRecuperacion" as D3
+  database "BitacoraAcceso" as D4
+}
+U --> P1 : contraseña o biometría
+U --> P2 : cierre de sesión
+U --> P3 : cambio o recuperación
+Bio --> P1 : prueba criptográfica
+P1 --> Usuarios : consultar estado y roles
+Usuarios --> P1 : desbloqueo autorizado
+P1 --> P2 : crear sesión
+Modulos --> P2 : validar token y rol
+P3 --> Usuarios : consultar cuenta
+P3 --> SMTP : enviar código
+P1 --> D1 : validar / actualizar intentos
+P3 --> D1 : actualizar hash
+P2 --> D2 : crear, validar, cerrar o expirar
+P3 --> D3 : generar, validar, consumir
+P1 --> P4 : evento de acceso
+P2 --> P4 : evento de sesión
+P3 --> P4 : evento de credencial
+P4 --> D4 : registro solo inserción
+@enduml

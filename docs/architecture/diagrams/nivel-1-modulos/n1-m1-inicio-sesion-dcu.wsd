@@ -1,0 +1,66 @@
+@startuml
+left to right direction
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam ArrowColor #555555
+skinparam ArrowThickness 1.3
+skinparam nodesep 24
+skinparam ranksep 52
+
+skinparam actor {
+    BackgroundColor #D9EAD3
+    BorderColor #38761D
+    FontColor #274E13
+}
+
+skinparam usecase {
+    BackgroundColor #D9EAF7
+    BorderColor #3D85C6
+    FontColor #073763
+}
+
+skinparam rectangle {
+    BackgroundColor #F3F6FA
+    BorderColor #1C4587
+    FontColor #1C4587
+}
+
+title DIAGRAMA DE CASOS DE USO\nMódulo 1: Inicio de Sesión
+
+actor Usuario as U
+actor Alumno as A
+actor Profesor as P
+actor "Profesor con función\nde aplicador" as PA
+actor "Coordinador académico" as CA
+actor "Personal de control\nescolar" as CE
+actor "Administrador escolar" as AE
+actor Secretaria as S
+actor Directivo as D
+
+A --|> U
+P --|> U
+PA --|> P
+CA --|> U
+CE --|> U
+AE --|> U
+S --|> U
+D --|> U
+
+rectangle "MÓDULO DE INICIO DE SESIÓN" {
+    usecase "UC-01\nIniciar sesión\ncon credenciales" as UC01
+    usecase "UC-02\nCerrar sesión" as UC02
+    usecase "UC-03\nCambiar contraseña" as UC03
+    usecase "UC-04\nRecuperar contraseña" as UC04
+    usecase "UC-05\nIniciar sesión\ncon biometría" as UC05
+}
+
+U --> UC01
+U --> UC02
+U --> UC03
+U --> UC04
+U --> UC05
+
+@enduml

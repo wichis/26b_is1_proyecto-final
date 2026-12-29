@@ -1,0 +1,73 @@
+@startuml
+title Componentes UC-05: Iniciar Sesión con Biometría
+
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam defaultFontColor #172B4D
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam ArrowColor #334E68
+skinparam note {
+  BackgroundColor #FFF3D6
+  BorderColor #A87824
+  FontColor #543B13
+}
+skinparam actor {
+  BackgroundColor #D8E9FA
+  BorderColor #285A92
+  FontColor #173B65
+}
+skinparam component {
+  BackgroundColor #D8EFE6
+  BorderColor #217361
+  FontColor #164D42
+}
+skinparam database {
+  BackgroundColor #FCE0C9
+  BorderColor #A65320
+  FontColor #653511
+}
+skinparam rectangle {
+  BackgroundColor #EAF2FA
+  BorderColor #285A92
+  FontColor #173B65
+}
+
+actor "Usuario" as Usuario
+rectangle "Módulo 1: Inicio de Sesión" {
+  component "VistaLogin" as VistaLogin
+  component "ControladorAutenticacion" as Controlador
+  component "ValidadorBiometria" as ValidadorBio
+  component "GestorSesiones" as Gestor
+  component "GestorIntentosFallidos" as Intento
+  component "BitacoraAcceso" as Bitacora
+  database "BD_Escolar" as BD
+}
+rectangle "Módulos externos" {
+  component "Módulo 11:\nUsuarios" as Usuarios
+  component "Módulo 12:\nMenú" as Menu
+  component "WebAuthn /\nSDK nativo" as WebAuthn
+}
+Usuario --> VistaLogin : "Iniciar sesión con biometría"
+VistaLogin --> Controlador : solicitarDesafío()
+VistaLogin --> WebAuthn : solicitarCredencialBiometrica(desafío)
+WebAuthn --> VistaLogin : credencial biométrica
+VistaLogin --> Controlador : iniciarSesionBiometria(credencial)
+Controlador --> ValidadorBio : validarBiometria(credencial)
+ValidadorBio --> BD : leer CredencialBiometrica
+ValidadorBio --> Usuarios : consultarUsuario()
+Controlador --> Intento : verificar bloqueo / reiniciar contador
+Intento --> BD : consultar y actualizar IntentoFallido
+Controlador --> Gestor : crearSesion()
+Gestor --> BD : escribir Sesion
+Controlador --> Bitacora : registrar(resultado del intento)
+Bitacora --> BD : escribir BitacoraAcceso
+Controlador --> Menu : redirigir a\nVistaPanelPrincipal
+note bottom of Usuario
+  Usuario = Alumno, Profesor,
+  ProfesorAplicador, Coordinador,
+  ControlEscolar, AdminEscolar,
+  Secretaria, Directivo
+end note
+@enduml

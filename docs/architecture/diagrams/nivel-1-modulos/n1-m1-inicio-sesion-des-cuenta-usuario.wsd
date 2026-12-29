@@ -1,0 +1,47 @@
+@startuml
+title Estados administrativos de la cuenta (M11, referencia externa)
+
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam defaultFontColor #172B4D
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam ArrowColor #334E68
+skinparam note {
+  BackgroundColor #FFF3D6
+  BorderColor #A87824
+  FontColor #543B13
+}
+skinparam state {
+  BackgroundColor #FCE0C9
+  BorderColor #A65320
+  FontColor #653511
+  StartColor #285A92
+  EndColor #285A92
+}
+
+[*] --> Habilitada : Alta en Módulo 11\n(Usuarios)
+Habilitada --> Deshabilitada : Deshabilitación\npor Administrador escolar\n(Módulo 11)
+Deshabilitada --> Habilitada : Habilitación\npor Administrador escolar\n(Módulo 11)
+note right of Habilitada
+  Estado administrativo
+  administrado por el
+  Módulo 11: Usuarios.
+  Inicio de Sesión solo
+  lo consulta.
+end note
+note right of Deshabilitada
+  Estado administrativo
+  administrado por el
+  Módulo 11: Usuarios.
+  Inicio de Sesión solo
+  lo consulta.
+end note
+
+note bottom of Habilitada
+  Se representan únicamente transiciones administrativas.
+  Los estados temporales del diccionario externo
+  requieren homologación con el Equipo 4.
+end note
+@enduml

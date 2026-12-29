@@ -1,0 +1,70 @@
+@startuml
+title Secuencia UC-07: Consultar historial académico (Kárdex)
+
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam defaultFontColor #172B4D
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam ArrowColor #334E68
+skinparam note {
+  BackgroundColor #FFF3D6
+  BorderColor #A87824
+  FontColor #543B13
+}
+skinparam sequenceMessageAlign center
+skinparam actor {
+  BackgroundColor #D8E9FA
+  BorderColor #285A92
+  FontColor #173B65
+}
+skinparam participant {
+  BackgroundColor #E9DDF8
+  BorderColor #74539A
+  FontColor #432D66
+}
+skinparam database {
+  BackgroundColor #FCE0C9
+  BorderColor #A65320
+  FontColor #653511
+}
+skinparam sequence {
+  LifeLineBorderColor #61738B
+  LifeLineBackgroundColor #F8FAFC
+  GroupBackgroundColor #EAF2FA
+  GroupBorderColor #285A92
+  GroupHeaderFontColor #173B65
+}
+
+actor "Alumno" as Alumno
+participant "Interfaz Web" as UI
+participant "Controlador de Alumnos" as CtrlAlumnos
+participant "Módulo 6:\nCalificaciones" as Calificaciones
+participant "Módulo 4:\nAsignaturas" as Asignaturas
+participant "Consolidador de Kárdex" as Consolidador
+database "Base de Datos" as BD
+Alumno -> UI : Solicita Kárdex
+UI -> CtrlAlumnos : consultarKardex()
+CtrlAlumnos -> CtrlAlumnos : obtener idUsuario de sesión autenticada
+CtrlAlumnos -> BD : resolver expediente por idUsuario
+BD --> CtrlAlumnos : idAlumno propio o no encontrado
+alt Sin expediente propio
+  CtrlAlumnos --> UI : Acceso denegado
+  UI --> Alumno : Mensaje de error
+else Expediente propio
+CtrlAlumnos -> Calificaciones : obtenerCalificacionesOficializadas(idAlumno)
+Calificaciones --> CtrlAlumnos : Calificaciones oficializadas
+CtrlAlumnos -> Asignaturas : obtenerPlanEstudios(idAlumno)
+Asignaturas --> CtrlAlumnos : Créditos requeridos
+CtrlAlumnos -> Consolidador : consolidarKardex(calificaciones, plan)
+Consolidador --> CtrlAlumnos : Promedio general,\ncréditos acumulados,\nporcentaje de avance
+alt Sin historial oficial
+  CtrlAlumnos --> UI : Aviso de historial vacío
+  UI --> Alumno : Mensaje
+else Con historial
+  CtrlAlumnos --> UI : Kárdex por periodo
+  UI --> Alumno : Historial académico
+end
+end
+@enduml

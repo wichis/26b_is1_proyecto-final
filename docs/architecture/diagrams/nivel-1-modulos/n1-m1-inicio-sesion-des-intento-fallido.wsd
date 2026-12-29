@@ -1,0 +1,36 @@
+@startuml
+title Estados del bloqueo por intentos fallidos
+
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam defaultFontColor #172B4D
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam ArrowColor #334E68
+skinparam note {
+  BackgroundColor #FFF3D6
+  BorderColor #A87824
+  FontColor #543B13
+}
+skinparam state {
+  BackgroundColor #FCE0C9
+  BorderColor #A65320
+  FontColor #653511
+  StartColor #285A92
+  EndColor #285A92
+}
+
+
+[*] --> SinBloqueo : contador inicial = 0
+SinBloqueo --> SinBloqueo : Contraseña incorrecta / incrementar [contador < 3]
+SinBloqueo --> Bloqueada : Tercer fallo / registrar bloqueo
+SinBloqueo --> SinBloqueo : Autenticación exitosa / contador = 0
+Bloqueada --> Bloqueada : Intento de acceso / denegar
+Bloqueada --> SinBloqueo : Reactivación autorizada desde Usuarios / contador = 0
+note right of Bloqueada
+  No cambia Usuario.estado.
+  No hay desbloqueo automático.
+  Recuperar contraseña no desbloquea.
+end note
+@enduml

@@ -1,0 +1,72 @@
+@startuml
+title Actividad UC-04: Recuperar Contraseña
+
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam defaultFontColor #172B4D
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam ArrowColor #334E68
+skinparam note {
+  BackgroundColor #FFF3D6
+  BorderColor #A87824
+  FontColor #543B13
+}
+skinparam activity {
+  BackgroundColor #FFF0CF
+  BorderColor #A87824
+  FontColor #543B13
+  DiamondBackgroundColor #D8E9FA
+  DiamondBorderColor #285A92
+  DiamondFontColor #173B65
+  StartColor #285A92
+  EndColor #285A92
+}
+skinparam swimlane {
+  BorderColor #285A92
+  TitleBackgroundColor #D8E9FA
+  TitleFontColor #173B65
+}
+
+|Usuario|
+start
+:Acceder a VistaRecuperacionContrasena;
+:Ingresar correo;
+:Presionar "Enviar código";
+|Sistema|
+:Consultar cuenta en Usuario (Módulo 11);
+if (¿Cuenta existe y está Habilitada?) then (Sí)
+  :Generar token con vigencia limitada;
+  :Enviar token vía ServicioCorreoSMTP;
+  :Registrar recuperación solicitada\nen BitacoraAcceso;
+else (No)
+  :Registrar recuperación fallida;
+endif
+:Mostrar el mismo mensaje genérico (RNF-02);
+|Usuario|
+:Ingresar código recibido\ny nueva contraseña;
+:Presionar "Restablecer contraseña";
+|Sistema|
+:Validar cuenta habilitada, titularidad, vigencia y uso del token;
+if (¿Cuenta y token válidos?) then (Sí)
+  :Validar formato de nueva contraseña;
+  if (¿Formato válido?) then (No)
+    :Registrar recuperación fallida;
+    :Mostrar error de formato;
+    stop
+  endif
+  :Iniciar transacción de consumo único;
+  :Generar nuevo hash;
+  :Actualizar Credencial;
+  :Marcar token como usado;
+  :Confirmar transacción;
+  :Registrar recuperación exitosa en BitacoraAcceso;
+  :Redirigir a VistaLogin;
+  stop
+else (No)
+  :Registrar recuperación fallida en BitacoraAcceso;
+  :Mostrar error de token;
+  stop
+endif
+@enduml

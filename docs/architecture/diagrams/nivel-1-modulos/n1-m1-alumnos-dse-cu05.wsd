@@ -1,0 +1,56 @@
+@startuml
+title Secuencia UC-05: Consultar datos personales y académicos
+
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam defaultFontColor #172B4D
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam ArrowColor #334E68
+skinparam note {
+  BackgroundColor #FFF3D6
+  BorderColor #A87824
+  FontColor #543B13
+}
+skinparam sequenceMessageAlign center
+skinparam actor {
+  BackgroundColor #D8E9FA
+  BorderColor #285A92
+  FontColor #173B65
+}
+skinparam participant {
+  BackgroundColor #E9DDF8
+  BorderColor #74539A
+  FontColor #432D66
+}
+skinparam database {
+  BackgroundColor #FCE0C9
+  BorderColor #A65320
+  FontColor #653511
+}
+skinparam sequence {
+  LifeLineBorderColor #61738B
+  LifeLineBackgroundColor #F8FAFC
+  GroupBackgroundColor #EAF2FA
+  GroupBorderColor #285A92
+  GroupHeaderFontColor #173B65
+}
+
+actor "Alumno" as Alumno
+participant "Interfaz Web" as UI
+participant "Controlador de Alumnos" as CtrlAlumnos
+database "Base de Datos" as BD
+Alumno -> UI : Solicita su perfil
+UI -> CtrlAlumnos : consultarPerfil()
+CtrlAlumnos -> CtrlAlumnos : obtener idUsuario de sesión autenticada
+CtrlAlumnos -> BD : leer ALUMNO por idUsuario
+BD --> CtrlAlumnos : Expediente propio o no encontrado
+alt No hay expediente vinculado
+  CtrlAlumnos --> UI : Acceso no disponible
+  UI --> Alumno : Mensaje de error
+else Expediente encontrado
+CtrlAlumnos --> UI : Perfil completo
+UI --> Alumno : Datos en solo lectura\n(institucionales) y\ncontacto editable
+end
+@enduml

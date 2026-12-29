@@ -1,0 +1,61 @@
+@startuml
+title Componentes UC-01: Registrar alumno y generar matrícula
+
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam defaultFontColor #172B4D
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam ArrowColor #334E68
+skinparam note {
+  BackgroundColor #FFF3D6
+  BorderColor #A87824
+  FontColor #543B13
+}
+skinparam actor {
+  BackgroundColor #D8E9FA
+  BorderColor #285A92
+  FontColor #173B65
+}
+skinparam component {
+  BackgroundColor #D8EFE6
+  BorderColor #217361
+  FontColor #164D42
+}
+skinparam database {
+  BackgroundColor #FCE0C9
+  BorderColor #A65320
+  FontColor #653511
+}
+skinparam rectangle {
+  BackgroundColor #EAF2FA
+  BorderColor #285A92
+  FontColor #173B65
+}
+
+actor "Personal de\ncontrol escolar" as ControlEscolar
+rectangle "Módulo 1: Alumnos" {
+  component "Interfaz Web" as UI
+  component "Controlador de Alumnos" as CtrlAlumnos
+  component "Generador de Matrícula" as GenMatricula
+  component "Validador CURP" as ValCURP
+  database "Base de Datos" as BD
+}
+rectangle "Módulos externos" {
+  component "Módulo 11:\nUsuarios" as Usuarios
+  component "Módulo 4:\nAsignaturas" as Asignaturas
+}
+ControlEscolar --> UI : Datos personales\ny académicos
+UI --> CtrlAlumnos : registrarAlumno()
+CtrlAlumnos --> ValCURP : validarCURPUnica()
+ValCURP --> BD : consultar CURP
+CtrlAlumnos --> Usuarios : solicitarVinculacionUsuario(correo)
+Usuarios --> CtrlAlumnos : idUsuario
+CtrlAlumnos --> Asignaturas : validarPlanEstudios()
+CtrlAlumnos --> GenMatricula : generarMatricula()
+GenMatricula --> CtrlAlumnos : matrícula única
+CtrlAlumnos --> BD : escribir ALUMNO\n(idUsuario, estatus=ACTIVO)
+CtrlAlumnos --> BD : escribir BITACORA_ESTATUS\n(alta, responsable)
+CtrlAlumnos --> UI : confirmación con matrícula
+@enduml

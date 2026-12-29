@@ -1,0 +1,180 @@
+@startuml
+left to right direction
+title Diagrama de Clases - Inicio de Sesión
+
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam defaultFontColor #172B4D
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam ArrowColor #334E68
+skinparam note {
+  BackgroundColor #FFF3D6
+  BorderColor #A87824
+  FontColor #543B13
+}
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #D8EFE6
+  BorderColor #217361
+  FontColor #164D42
+}
+skinparam package {
+  BackgroundColor #EAF2FA
+  BorderColor #285A92
+  FontColor #173B65
+}
+
+package "Módulo 11: Usuarios (Equipo 4)" #E8F4FD {
+  class Usuario <<Referencia externa>> {
+    +idUsuario : INT
+    +nombreCompleto : VARCHAR
+    +correo : VARCHAR
+    +estado : EstadoUsuario
+  }
+  enum EstadoUsuario <<Referencia externa>> {
+    Habilitada
+    Deshabilitada
+    Bloqueada
+    EnRecuperacion
+  }
+  class Rol <<Referencia externa>> {
+    +idRol : INT
+    +clave : VARCHAR
+    +nombre : VARCHAR
+    +activo : BOOLEAN
+  }
+  class UsuarioRol <<Referencia externa>> {
+    +idUsuario : INT
+    +idRol : INT
+  }
+  class Permiso <<Referencia externa>> {
+    +idPermiso : INT
+    +claveModulo : VARCHAR
+    +claveFuncion : VARCHAR
+    +tipo : ENUM
+  }
+  class RolPermiso <<Referencia externa>> {
+    +idRol : INT
+    +idPermiso : INT
+  }
+}
+package "Módulo 1: Inicio de Sesión (Equipo 1)" #FFF4E6 {
+  class Credencial {
+    +idUsuario : INT
+    +contrasenaHash : VARCHAR
+    +fechaActualizacion : DATETIME
+    --
+    +validarContrasena(contrasena : String) : Boolean
+    +actualizarHash(nuevoHash : String) : void
+  }
+  class CredencialBiometrica {
+    +idCredencialBiometrica : INT
+    +idUsuario : INT
+    +publicKey : VARCHAR
+    +counter : INT
+    +deviceId : VARCHAR
+    +fechaRegistro : DATETIME
+    --
+    +esValida(prueba : String) : Boolean
+    +actualizarContadorSiAplica() : void
+  }
+  class IntentoFallido {
+    +idUsuario : INT
+    +contador : INT
+    +bloqueado : BOOLEAN
+    +ultimoIntento : DATETIME
+    --
+    +incrementar() : void
+    +reiniciar() : void
+    +haAlcanzadoLimite() : Boolean
+  }
+  class Sesion {
+    +idSesion : INT
+    +idUsuario : INT
+    +rolActivo : VARCHAR
+    +estadoSesion : EstadoSesion
+    +tiempoInactividad : INT
+    +tokenSesionHash : VARCHAR
+    +fechaInicio : DATETIME
+    +ultimoAcceso : DATETIME
+    --
+    +crear(idUsuario : INT, rolActivo : String) : Sesion
+    +cerrar() : void
+    +expirar() : void
+    +estaActiva() : Boolean
+    +haExpirado() : Boolean
+  }
+  class TokenRecuperacion {
+    +idToken : INT
+    +idUsuario : INT
+    +codigoHash : VARCHAR
+    +vigencia : DATETIME
+    +usado : BOOLEAN
+    --
+    +esValido(idUsuario : INT, codigo : String) : Boolean
+    +marcarUsado() : void
+  }
+  class BitacoraAcceso {
+    +idRegistro : INT
+    +idUsuario : INT [0..1]
+    +fechaHora : DATETIME
+    +direccionIP : VARCHAR
+    +tipoEvento : ENUM
+    +exito : BOOLEAN
+    --
+    +registrar(evento : String, exito : Boolean) : void
+  }
+  enum EstadoSesion {
+    Activa
+    Cerrada
+    Expirada
+  }
+  class ControladorAutenticacion {
+    +iniciarSesion(correo : String, contrasena : String) : Sesion
+    +iniciarSesionBiometria(prueba : String) : Sesion
+    +cerrarSesion(idSesion : INT) : void
+    +cambiarContrasena(actual : String, nueva : String) : Boolean
+    +recuperarContrasena(correo : String) : void
+    +restablecerContrasena(correo : String, codigo : String, nueva : String) : Boolean
+    +validarCredenciales(correo : String, contrasena : String) : Boolean
+  }
+}
+Usuario "1" -- "0..1" Credencial : tiene credencial vigente
+Usuario "1" -- "0..*" CredencialBiometrica : tiene
+Usuario "1" -- "0..1" IntentoFallido : tiene
+Usuario "1" -- "0..*" Sesion : tiene
+Usuario "1" -- "0..*" TokenRecuperacion : tiene
+Usuario "0..1" -- "0..*" BitacoraAcceso : genera
+Usuario "1" -- "0..*" UsuarioRol : tiene
+Rol "1" -- "0..*" UsuarioRol : asignado
+Rol "1" -- "0..*" RolPermiso : tiene
+Permiso "1" -- "0..*" RolPermiso : asignado
+Sesion --> EstadoSesion
+Usuario --> EstadoUsuario
+note right of EstadoUsuario
+  Referencia del M11 actual.
+  Inicio solo acepta Habilitada
+  y no escribe este estado.
+end note
+ControladorAutenticacion ..> Usuario : consulta
+ControladorAutenticacion ..> Credencial : valida
+ControladorAutenticacion ..> CredencialBiometrica : valida
+ControladorAutenticacion ..> IntentoFallido : actualiza
+ControladorAutenticacion ..> Sesion : crea/cierra
+ControladorAutenticacion ..> TokenRecuperacion : genera/valida
+ControladorAutenticacion ..> BitacoraAcceso : registra
+note bottom of IntentoFallido
+  Bloqueo de acceso propio de
+  Inicio de Sesión.
+  No cambia Usuario.estado.
+end note
+note bottom of CredencialBiometrica
+  El sistema no almacena huellas
+  ni imágenes faciales. Solo
+  la credencial biométrica
+  (clave pública, contador,
+  dispositivo).
+end note
+@enduml

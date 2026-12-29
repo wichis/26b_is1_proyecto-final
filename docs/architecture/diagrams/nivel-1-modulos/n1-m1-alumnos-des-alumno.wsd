@@ -1,0 +1,48 @@
+@startuml
+title Estados del Alumno
+
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam defaultFontColor #172B4D
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam ArrowColor #334E68
+skinparam note {
+  BackgroundColor #FFF3D6
+  BorderColor #A87824
+  FontColor #543B13
+}
+skinparam state {
+  BackgroundColor #FCE0C9
+  BorderColor #A65320
+  FontColor #653511
+  StartColor #285A92
+  EndColor #285A92
+}
+
+[*] --> ACTIVO : Alta (UC-01)
+ACTIVO --> BAJA_TEMPORAL : Baja temporal\n(UC-04)
+ACTIVO --> BAJA_DEFINITIVA : Baja definitiva\n(UC-04)
+ACTIVO --> EGRESADO : Egreso al\n100% de créditos\n(propuesto por sistema,\nvalidado por Personal\nde control escolar, UC-04)
+BAJA_TEMPORAL --> ACTIVO : Reincorporación\n(UC-04)
+BAJA_TEMPORAL --> BAJA_DEFINITIVA : Baja definitiva\n(UC-04)
+note right of ACTIVO
+  Estatus inicial al registrar
+  al alumno (UC-01).
+end note
+note right of BAJA_TEMPORAL
+  Permite reincorporación.
+  Se asienta en BITACORA_ESTATUS.
+end note
+note right of BAJA_DEFINITIVA
+  No se elimina físicamente.
+  Se conserva historial.
+end note
+note right of EGRESADO
+  El sistema detecta el 100% de créditos
+  y propone el egreso.
+  El Personal de control escolar
+  valida y registra el egreso.
+end note
+@enduml

@@ -1,0 +1,66 @@
+@startuml
+title Contexto de nivel 1 - Alumnos
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam defaultFontColor #172B4D
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam ArrowColor #334E68
+skinparam note {
+  BackgroundColor #FFF3D6
+  BorderColor #A87824
+  FontColor #543B13
+}
+skinparam actor {
+  BackgroundColor #D8E9FA
+  BorderColor #285A92
+  FontColor #173B65
+}
+skinparam component {
+  BackgroundColor #D8EFE6
+  BorderColor #217361
+  FontColor #164D42
+}
+skinparam database {
+  BackgroundColor #FCE0C9
+  BorderColor #A65320
+  FontColor #653511
+}
+skinparam rectangle {
+  BackgroundColor #EAF2FA
+  BorderColor #285A92
+  FontColor #173B65
+}
+
+left to right direction
+actor "Personal de\ncontrol escolar" as Control
+actor "Alumno" as Alumno
+rectangle "Módulo 1: Alumnos" {
+  component "Expediente y estatus" as Gestion
+  component "Perfil y contacto" as Perfil
+  component "Kárdex y constancias" as Kardex
+  database "Datos propios\nAlumno, BitacoraEstatus,\nConstanciaEstudios" as BD
+}
+component "Usuarios (M11)\nIdentidad y permisos" as Usuarios
+component "Inicio de Sesión (M1)\nSesión vigente" as Auth
+component "Asignaturas (M4)" as Plan
+component "Calificaciones (M6)" as Cal
+component "Periodo (M10)" as Periodo
+component "Inscripciones (M2)" as Inscripciones
+Control --> Gestion : alta, consulta, cambio académico y estatus
+Alumno --> Perfil : expediente propio
+Alumno --> Kardex : historial y PDF
+Gestion --> BD
+Perfil --> BD
+Kardex --> BD
+Gestion --> Usuarios : vincular idUsuario
+Gestion --> Plan : validar plan
+Gestion --> Cal : verificar egreso
+Perfil --> Auth : validar sesión
+Kardex --> Auth : validar sesión
+Kardex --> Cal : calificaciones oficializadas
+Kardex --> Plan : créditos
+Kardex --> Periodo : periodo activo
+Kardex --> Inscripciones : inscripción vigente
+@enduml

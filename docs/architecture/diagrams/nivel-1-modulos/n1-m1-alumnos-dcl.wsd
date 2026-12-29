@@ -1,0 +1,121 @@
+@startuml
+left to right direction
+title Diagrama de Clases - Módulo Alumnos
+
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam defaultFontColor #172B4D
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam ArrowColor #334E68
+skinparam note {
+  BackgroundColor #FFF3D6
+  BorderColor #A87824
+  FontColor #543B13
+}
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #D8EFE6
+  BorderColor #217361
+  FontColor #164D42
+}
+skinparam package {
+  BackgroundColor #EAF2FA
+  BorderColor #285A92
+  FontColor #173B65
+}
+
+package "Módulo 11: Usuarios (Equipo 4)" #E8F4FD {
+  class Usuario <<Referencia externa>> {
+    +idUsuario : INT
+    +nombreCompleto : VARCHAR
+    +correo : VARCHAR
+    +estado : ENUM
+  }
+}
+package "Módulo 1: Alumnos (Equipo 1)" #FFF4E6 {
+  class Alumno {
+    +id_alumno : INT
+    +idUsuario : INT {unique}
+    +matricula : VARCHAR {unique}
+    +nombre : VARCHAR
+    +apellidos : VARCHAR
+    +curp : VARCHAR {unique}
+    +carrera : VARCHAR
+    +idPlan : INT
+    +semestre : INT
+    +estatus : EstatusAlumno
+    +telefono : VARCHAR
+    +correo_alterno : VARCHAR
+    +domicilio : VARCHAR
+    +/promedio_general : DECIMAL
+    +/creditos_acumulados : INT
+    +/porcentaje_avance : DECIMAL
+    --
+    +registrar() : void
+    +modificarDatosAcademicos() : void
+    +cambiarEstatus(nuevo : EstatusAlumno, motivo : String) : void
+    +editarContacto() : void
+  }
+  class BitacoraEstatus {
+    +id_movimiento : INT
+    +id_alumno : INT
+    +estatus_anterior : EstatusAlumno [0..1]
+    +estatus_nuevo : EstatusAlumno
+    +motivo : VARCHAR
+    +fecha_movimiento : DATETIME
+    +idUsuarioResponsable : INT
+  }
+  class ConstanciaEstudios {
+    +id_constancia : INT
+    +id_alumno : INT
+    +folio : VARCHAR {unique}
+    +fecha_emision : DATETIME
+    +ciclo_vigente : VARCHAR
+  }
+  enum EstatusAlumno {
+    ACTIVO
+    BAJA_TEMPORAL
+    BAJA_DEFINITIVA
+    EGRESADO
+  }
+}
+package "Módulos externos" #F0F0F0 {
+  class PeriodoEscolar <<Referencia externa>> {
+    +id_periodo : INT
+    +clave : VARCHAR
+    +estado : ENUM
+  }
+  class PlanEstudios <<Referencia externa>> {
+    +idPlan : INT
+    +clavePlan : VARCHAR
+    +creditosRequeridos : INT
+    +estado : ENUM
+  }
+  class Inscripcion <<Referencia externa>> {
+    +idInscripcion : INT
+    +matricula : VARCHAR
+    +estado : ENUM
+  }
+  class Calificacion <<Referencia externa>> {
+    +id_calificacion : INT
+    +id_alumno : INT
+    +valor : DECIMAL
+    +es_np : BOOLEAN
+  }
+}
+Usuario "1" -- "0..1" Alumno : tiene expediente
+Alumno "1" -- "0..*" BitacoraEstatus : registra
+Alumno "1" -- "0..*" ConstanciaEstudios : solicita
+Usuario "1" -- "0..*" BitacoraEstatus : responsable
+ConstanciaEstudios ..> PeriodoEscolar : consulta
+Alumno "*" --> "1" PlanEstudios : plan vigente
+Alumno --> EstatusAlumno
+ConstanciaEstudios ..> Inscripcion : consulta
+Alumno ..> Calificacion : consulta
+note bottom of Alumno
+  Alumno.estatus = ACTIVO | BAJA_TEMPORAL |
+  BAJA_DEFINITIVA | EGRESADO (Alumnos)
+end note
+@enduml

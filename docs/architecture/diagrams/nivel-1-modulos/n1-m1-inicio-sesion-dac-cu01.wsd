@@ -1,0 +1,71 @@
+@startuml
+title Actividad UC-01: Iniciar Sesión con Credenciales
+
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam defaultFontColor #172B4D
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam ArrowColor #334E68
+skinparam note {
+  BackgroundColor #FFF3D6
+  BorderColor #A87824
+  FontColor #543B13
+}
+skinparam activity {
+  BackgroundColor #FFF0CF
+  BorderColor #A87824
+  FontColor #543B13
+  DiamondBackgroundColor #D8E9FA
+  DiamondBorderColor #285A92
+  DiamondFontColor #173B65
+  StartColor #285A92
+  EndColor #285A92
+}
+skinparam swimlane {
+  BorderColor #285A92
+  TitleBackgroundColor #D8E9FA
+  TitleFontColor #173B65
+}
+
+|Usuario|
+start
+:Acceder a VistaLogin;
+:Ingresar correo y contrasena;
+:Presionar "Iniciar sesión";
+|Sistema|
+:Consultar cuenta en Usuario (Módulo 11);
+if (¿Cuenta existe y está Habilitada?) then (Sí)
+  :Consultar bloqueo en IntentoFallido;
+  if (¿Cuenta bloqueada?) then (Sí)
+    :Registrar inicio fallido en BitacoraAcceso;
+    :Mostrar mensaje de bloqueo;
+    stop
+  else (No)
+    :Validar credenciales;
+    if (¿Credenciales válidas?) then (Sí)
+      :Reiniciar contador de intentos fallidos;
+      :Crear Sesion (Activa, 15 min);
+      :Registrar inicio exitoso en BitacoraAcceso;
+      :Redirigir a VistaPanelPrincipal\nsegún rol activo;
+      stop
+    else (No)
+      :Incrementar intentosFallidos;
+      if (¿contador >= 3?) then (Sí)
+        :Registrar inicio fallido y bloqueo en BitacoraAcceso;
+        :Notificar cuenta bloqueada;
+        stop
+      else (No)
+        :Registrar inicio fallido en BitacoraAcceso;
+        :Mostrar alerta de error;
+        stop
+      endif
+    endif
+  endif
+else (No)
+  :Registrar inicio fallido en BitacoraAcceso;
+  :Mostrar mensaje genérico;
+  stop
+endif
+@enduml

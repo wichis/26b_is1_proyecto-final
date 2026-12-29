@@ -1,0 +1,45 @@
+@startuml
+title Actividad UC-02: Cerrar Sesión
+
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam defaultFontColor #172B4D
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam ArrowColor #334E68
+skinparam note {
+  BackgroundColor #FFF3D6
+  BorderColor #A87824
+  FontColor #543B13
+}
+skinparam activity {
+  BackgroundColor #FFF0CF
+  BorderColor #A87824
+  FontColor #543B13
+  DiamondBackgroundColor #D8E9FA
+  DiamondBorderColor #285A92
+  DiamondFontColor #173B65
+  StartColor #285A92
+  EndColor #285A92
+}
+skinparam swimlane {
+  BorderColor #285A92
+  TitleBackgroundColor #D8E9FA
+  TitleFontColor #173B65
+}
+
+|Usuario|
+start
+:Desplegar MenuNavegacion;
+:Seleccionar "Cerrar sesión";
+|Sistema|
+:Invalidar idSesion en BD_Escolar;
+:Cambiar estado de Sesion a Cerrada;
+:Registrar cierre en BitacoraAcceso;
+:Destruir token local;
+:Redirigir a VistaLogin;
+|Usuario|
+:VistaLogin;
+stop
+@enduml

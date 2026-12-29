@@ -1,0 +1,39 @@
+@startuml
+title Estados del token de recuperación
+
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam defaultFontColor #172B4D
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam ArrowColor #334E68
+skinparam note {
+  BackgroundColor #FFF3D6
+  BorderColor #A87824
+  FontColor #543B13
+}
+skinparam state {
+  BackgroundColor #FCE0C9
+  BorderColor #A65320
+  FontColor #653511
+  StartColor #285A92
+  EndColor #285A92
+}
+
+
+[*] --> Vigente : Emitir código para cuenta habilitada
+Vigente --> Vigente : Validación fallida / rechazar solicitud
+Vigente --> Usado : Token válido y actualización confirmada / consumo único
+Vigente --> Expirado : Fecha actual alcanza vigencia
+Usado --> [*]
+Expirado --> [*]
+note right of Vigente
+  Validar cuenta, código, vigencia y uso.
+  Solo se persiste el hash del código.
+end note
+note right of Usado
+  No permite reutilización.
+  No modifica Usuario.estado ni bloqueo.
+end note
+@enduml

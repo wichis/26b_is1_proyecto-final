@@ -1,0 +1,38 @@
+@startuml
+title Estados de la clase Sesion
+
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam defaultFontColor #172B4D
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam ArrowColor #334E68
+skinparam note {
+  BackgroundColor #FFF3D6
+  BorderColor #A87824
+  FontColor #543B13
+}
+skinparam state {
+  BackgroundColor #FCE0C9
+  BorderColor #A65320
+  FontColor #653511
+  StartColor #285A92
+  EndColor #285A92
+}
+
+
+[*] --> Activa : Autenticación exitosa (UC-01 / UC-05)
+Activa --> Activa : Actividad válida / actualizar últimoAcceso
+Activa --> Cerrada : Cierre voluntario (UC-02) / invalidar token
+Activa --> Expirada : 15 min sin actividad / invalidar token y auditar
+Cerrada --> [*]
+Expirada --> [*]
+note right of Activa
+  Una sesión solo existe tras autenticar.
+  Cada actividad válida reinicia el plazo.
+end note
+note right of Expirada
+  No se reactiva: se requiere nueva sesión.
+end note
+@enduml

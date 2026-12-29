@@ -1,0 +1,57 @@
+@startuml
+title Actividad UC-04: Cambiar estatus / Dar de baja alumno
+
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam defaultFontColor #172B4D
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam ArrowColor #334E68
+skinparam note {
+  BackgroundColor #FFF3D6
+  BorderColor #A87824
+  FontColor #543B13
+}
+skinparam activity {
+  BackgroundColor #FFF0CF
+  BorderColor #A87824
+  FontColor #543B13
+  DiamondBackgroundColor #D8E9FA
+  DiamondBorderColor #285A92
+  DiamondFontColor #173B65
+  StartColor #285A92
+  EndColor #285A92
+}
+skinparam swimlane {
+  BorderColor #285A92
+  TitleBackgroundColor #D8E9FA
+  TitleFontColor #173B65
+}
+
+|Personal de control escolar|
+start
+:Acceder a Interfaz Web;
+:Seleccionar alumno;
+:Ingresar nuevo estatus y motivo;
+:Presionar "Cambiar estatus";
+|Sistema|
+:Leer ALUMNO.estatus actual;
+:Validar motivo obligatorio;
+if (¿Nuevo estatus EGRESADO?) then (Sí)
+  :Consultar créditos aprobados y requeridos;
+  :Proponer egreso solo si cumple los créditos;
+endif
+:Validar transición, motivo y requisitos;
+if (¿Transición permitida?) then (No)
+  :Mostrar error de transición;
+  stop
+else (Sí)
+  :Iniciar transacción;
+  :Actualizar ALUMNO.estatus;
+  :Escribir BITACORA_ESTATUS\n(anterior, nuevo, motivo, fecha, responsable);
+  :Confirmar transacción;
+  :Mostrar confirmación;
+  stop
+endif
+@enduml

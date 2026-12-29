@@ -1,0 +1,61 @@
+@startuml
+title Secuencia UC-02: Cerrar Sesión
+
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam defaultFontColor #172B4D
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam ArrowColor #334E68
+skinparam note {
+  BackgroundColor #FFF3D6
+  BorderColor #A87824
+  FontColor #543B13
+}
+skinparam sequenceMessageAlign center
+skinparam actor {
+  BackgroundColor #D8E9FA
+  BorderColor #285A92
+  FontColor #173B65
+}
+skinparam participant {
+  BackgroundColor #E9DDF8
+  BorderColor #74539A
+  FontColor #432D66
+}
+skinparam database {
+  BackgroundColor #FCE0C9
+  BorderColor #A65320
+  FontColor #653511
+}
+skinparam sequence {
+  LifeLineBorderColor #61738B
+  LifeLineBackgroundColor #F8FAFC
+  GroupBackgroundColor #EAF2FA
+  GroupBorderColor #285A92
+  GroupHeaderFontColor #173B65
+}
+
+actor "Usuario" as Usuario
+participant "MenuNavegacion\n(Módulo 12: Menú)" as Menu
+participant "ControladorAutenticacion" as Controlador
+participant "Sesion" as Sesion
+participant "BitacoraAcceso" as Bitacora
+participant "VistaLogin" as VistaLogin
+Usuario -> Menu : Selecciona "Cerrar sesión"
+Menu -> Controlador : cerrarSesion(idSesion de la sesión autenticada)
+Controlador -> Sesion : cerrar(idSesion)
+Sesion --> Controlador : Sesion {estado=Cerrada}
+Controlador -> Bitacora : registrar("Cierre de sesión", exito=true)
+Controlador -> Controlador : invalidarToken(idSesion)
+Controlador --> Menu : Sesión cerrada
+Menu -> VistaLogin : redirigir()
+VistaLogin --> Usuario : VistaLogin
+note over Usuario
+  Usuario = Alumno, Profesor,
+  ProfesorAplicador, Coordinador,
+  ControlEscolar, AdminEscolar,
+  Secretaria, Directivo
+end note
+@enduml

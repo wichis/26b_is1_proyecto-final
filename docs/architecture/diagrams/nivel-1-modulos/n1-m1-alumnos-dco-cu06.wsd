@@ -1,0 +1,52 @@
+@startuml
+title Componentes UC-06: Editar datos de contacto y domicilio
+
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam defaultFontColor #172B4D
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam ArrowColor #334E68
+skinparam note {
+  BackgroundColor #FFF3D6
+  BorderColor #A87824
+  FontColor #543B13
+}
+skinparam actor {
+  BackgroundColor #D8E9FA
+  BorderColor #285A92
+  FontColor #173B65
+}
+skinparam component {
+  BackgroundColor #D8EFE6
+  BorderColor #217361
+  FontColor #164D42
+}
+skinparam database {
+  BackgroundColor #FCE0C9
+  BorderColor #A65320
+  FontColor #653511
+}
+skinparam rectangle {
+  BackgroundColor #EAF2FA
+  BorderColor #285A92
+  FontColor #173B65
+}
+
+actor "Alumno" as Alumno
+rectangle "Módulo 1: Alumnos" {
+  component "Interfaz Web" as UI
+  component "Controlador de Alumnos" as CtrlAlumnos
+  component "Validador de Formato" as ValFormato
+  database "Base de Datos" as BD
+}
+CtrlAlumnos --> BD : resolver expediente por idUsuario de sesión
+Alumno --> UI : Teléfono, correo alterno\ny domicilio
+UI --> CtrlAlumnos : editarContacto()
+CtrlAlumnos --> ValFormato : validarFormato()
+ValFormato --> CtrlAlumnos : Formato válido
+CtrlAlumnos --> BD : actualizar ALUMNO
+CtrlAlumnos --> UI : confirmación
+UI --> Alumno : Mensaje de éxito
+@enduml

@@ -1,0 +1,71 @@
+@startuml
+title Secuencia UC-04: Cambiar estatus / Dar de baja alumno
+
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam defaultFontColor #172B4D
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam ArrowColor #334E68
+skinparam note {
+  BackgroundColor #FFF3D6
+  BorderColor #A87824
+  FontColor #543B13
+}
+skinparam sequenceMessageAlign center
+skinparam actor {
+  BackgroundColor #D8E9FA
+  BorderColor #285A92
+  FontColor #173B65
+}
+skinparam participant {
+  BackgroundColor #E9DDF8
+  BorderColor #74539A
+  FontColor #432D66
+}
+skinparam database {
+  BackgroundColor #FCE0C9
+  BorderColor #A65320
+  FontColor #653511
+}
+skinparam sequence {
+  LifeLineBorderColor #61738B
+  LifeLineBackgroundColor #F8FAFC
+  GroupBackgroundColor #EAF2FA
+  GroupBorderColor #285A92
+  GroupHeaderFontColor #173B65
+}
+
+actor "Personal de\ncontrol escolar" as ControlEscolar
+participant "Interfaz Web" as UI
+participant "Controlador de Alumnos" as CtrlAlumnos
+participant "Validador de Transiciones" as ValTrans
+participant "Módulo 6: Calificaciones" as Calificaciones
+participant "Módulo 4: Asignaturas" as Asignaturas
+database "Base de Datos" as BD
+ControlEscolar -> UI : Selecciona alumno,\nnuevo estatus y motivo
+UI -> CtrlAlumnos : cambiarEstatus(idAlumno, nuevoEstatus, motivo)
+CtrlAlumnos -> BD : leer ALUMNO.estatus actual
+BD --> CtrlAlumnos : estatus actual
+opt Nuevo estatus = EGRESADO
+  CtrlAlumnos -> Calificaciones : consultarCreditosAprobados(idAlumno)
+  Calificaciones --> CtrlAlumnos : créditos aprobados
+  CtrlAlumnos -> Asignaturas : consultarCreditosRequeridos(plan)
+  Asignaturas --> CtrlAlumnos : créditos requeridos
+end
+CtrlAlumnos -> ValTrans : validarTransicion(actual, nuevo, motivo, créditos)
+ValTrans --> CtrlAlumnos : Resultado de validación
+alt Transición no permitida, motivo vacío o créditos insuficientes
+  CtrlAlumnos --> UI : Error de transición
+  UI --> ControlEscolar : Mensaje de error
+else Transición válida
+  group Transacción atómica
+  CtrlAlumnos -> BD : actualizar ALUMNO.estatus
+  CtrlAlumnos -> BD : escribir BITACORA_ESTATUS\n(anterior, nuevo, motivo, fecha, responsable)
+  BD --> CtrlAlumnos : Confirmación de transacción
+  end
+  CtrlAlumnos --> UI : Confirmación
+  UI --> ControlEscolar : Estatus actualizado
+end
+@enduml

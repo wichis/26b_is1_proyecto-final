@@ -1,0 +1,39 @@
+@startuml
+title Estados del proceso de emisión de constancia
+
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam defaultFontColor #172B4D
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam ArrowColor #334E68
+skinparam note {
+  BackgroundColor #FFF3D6
+  BorderColor #A87824
+  FontColor #543B13
+}
+skinparam state {
+  BackgroundColor #FCE0C9
+  BorderColor #A65320
+  FontColor #653511
+  StartColor #285A92
+  EndColor #285A92
+}
+
+[*] --> Solicitada : Alumno solicita\nconstancia (UC-08)
+Solicitada --> Validando : Sistema valida\nrequisitos
+Validando --> Generada : Requisitos cumplidos\n(estatus ACTIVO,\nperiodo activo,\ninscripción vigente)
+Validando --> Rechazada : Requisitos\nincumplidos
+Generada --> Descargada : Alumno descarga\nel PDF
+Rechazada --> [*]
+Descargada --> [*]
+note right of Generada
+  Se asigna folio único
+  al generar el PDF.
+end note
+note right of Rechazada
+  Se muestra motivo
+  al alumno.
+end note
+@enduml

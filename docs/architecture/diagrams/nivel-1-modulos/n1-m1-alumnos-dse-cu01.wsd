@@ -1,0 +1,93 @@
+@startuml
+title Secuencia UC-01: Registrar alumno y generar matrícula
+
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam defaultFontColor #172B4D
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam ArrowColor #334E68
+skinparam note {
+  BackgroundColor #FFF3D6
+  BorderColor #A87824
+  FontColor #543B13
+}
+skinparam sequenceMessageAlign center
+skinparam actor {
+  BackgroundColor #D8E9FA
+  BorderColor #285A92
+  FontColor #173B65
+}
+skinparam participant {
+  BackgroundColor #E9DDF8
+  BorderColor #74539A
+  FontColor #432D66
+}
+skinparam database {
+  BackgroundColor #FCE0C9
+  BorderColor #A65320
+  FontColor #653511
+}
+skinparam sequence {
+  LifeLineBorderColor #61738B
+  LifeLineBackgroundColor #F8FAFC
+  GroupBackgroundColor #EAF2FA
+  GroupBorderColor #285A92
+  GroupHeaderFontColor #173B65
+}
+
+actor "Personal de\ncontrol escolar" as ControlEscolar
+participant "Interfaz Web" as UI
+participant "Controlador de Alumnos" as CtrlAlumnos
+participant "Validador CURP" as ValCURP
+participant "Generador de Matrícula" as GenMatricula
+participant "Módulo 11:\nUsuarios" as Usuarios
+participant "Módulo 4:\nAsignaturas" as Asignaturas
+database "Base de Datos" as BD
+ControlEscolar -> UI : Ingresa datos personales\ny académicos
+UI -> CtrlAlumnos : registrarAlumno(datos)
+CtrlAlumnos -> CtrlAlumnos : validarCamposObligatorios(datos)
+alt Campos incompletos o inválidos
+  CtrlAlumnos --> UI : Error de validación
+  UI --> ControlEscolar : Corregir datos
+else Campos válidos
+CtrlAlumnos -> ValCURP : validarCURPUnica(curp)
+ValCURP -> BD : consultar CURP
+BD --> ValCURP : Resultado
+alt CURP duplicada
+  ValCURP --> CtrlAlumnos : CURP duplicada
+  CtrlAlumnos --> UI : Error de duplicidad
+  UI --> ControlEscolar : Mensaje de error
+else CURP única
+  CtrlAlumnos -> Asignaturas : validarPlanEstudios(plan)
+  Asignaturas --> CtrlAlumnos : Resultado de validación
+  alt Plan inválido
+    CtrlAlumnos --> UI : Error de plan
+    UI --> ControlEscolar : Corregir plan
+  else Plan válido
+  CtrlAlumnos -> Usuarios : solicitarVinculacionUsuario(correo)
+  Usuarios --> CtrlAlumnos : idUsuario o rechazo
+  alt Vinculación rechazada
+    CtrlAlumnos --> UI : Error de vinculación
+    UI --> ControlEscolar : No se registra el expediente
+  else Vinculación válida
+  CtrlAlumnos -> GenMatricula : generarMatricula()
+  GenMatricula --> CtrlAlumnos : matricula única
+  group Transacción de alta (CURP, matrícula e idUsuario únicos)
+  CtrlAlumnos -> BD : escribir ALUMNO\n(idUsuario, estatus=ACTIVO)
+  CtrlAlumnos -> BD : escribir BITACORA_ESTATUS\n(alta, responsable)
+  BD --> CtrlAlumnos : Alta confirmada o conflicto
+  end
+  alt Alta confirmada
+  CtrlAlumnos --> UI : Confirmación con matrícula
+  UI --> ControlEscolar : Alumno registrado\ncon matrícula asignada
+  else Conflicto o error de persistencia
+    CtrlAlumnos --> UI : Alta rechazada, sin cambios parciales
+    UI --> ControlEscolar : Mensaje de error
+  end
+  end
+  end
+end
+end
+@enduml

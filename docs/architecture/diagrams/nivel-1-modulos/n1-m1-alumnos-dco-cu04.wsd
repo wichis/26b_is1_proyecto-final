@@ -1,0 +1,57 @@
+@startuml
+title Componentes UC-04: Cambiar estatus / Dar de baja alumno
+
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam defaultFontColor #172B4D
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam ArrowColor #334E68
+skinparam note {
+  BackgroundColor #FFF3D6
+  BorderColor #A87824
+  FontColor #543B13
+}
+skinparam actor {
+  BackgroundColor #D8E9FA
+  BorderColor #285A92
+  FontColor #173B65
+}
+skinparam component {
+  BackgroundColor #D8EFE6
+  BorderColor #217361
+  FontColor #164D42
+}
+skinparam database {
+  BackgroundColor #FCE0C9
+  BorderColor #A65320
+  FontColor #653511
+}
+skinparam rectangle {
+  BackgroundColor #EAF2FA
+  BorderColor #285A92
+  FontColor #173B65
+}
+
+actor "Personal de\ncontrol escolar" as ControlEscolar
+rectangle "Módulo 1: Alumnos" {
+  component "Interfaz Web" as UI
+  component "Controlador de Alumnos" as CtrlAlumnos
+  component "Validador de Transiciones" as ValTrans
+  database "Base de Datos" as BD
+}
+rectangle "Módulos externos" {
+  component "Módulo 6: Calificaciones" as Calificaciones
+  component "Módulo 4: Asignaturas" as Asignaturas
+}
+ControlEscolar --> UI : Nuevo estatus y motivo
+CtrlAlumnos --> Calificaciones : créditos aprobados (egreso)
+CtrlAlumnos --> Asignaturas : créditos requeridos (egreso)
+UI --> CtrlAlumnos : cambiarEstatus()
+CtrlAlumnos --> ValTrans : validarTransicion(motivo, créditos)
+ValTrans --> CtrlAlumnos : Transición válida
+CtrlAlumnos --> BD : actualizar ALUMNO.estatus
+CtrlAlumnos --> BD : escribir BITACORA_ESTATUS
+CtrlAlumnos --> UI : confirmación
+@enduml

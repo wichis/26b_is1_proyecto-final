@@ -1,0 +1,82 @@
+@startuml
+title Secuencia UC-03: Cambiar Contraseña
+
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam defaultFontColor #172B4D
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam ArrowColor #334E68
+skinparam note {
+  BackgroundColor #FFF3D6
+  BorderColor #A87824
+  FontColor #543B13
+}
+skinparam sequenceMessageAlign center
+skinparam actor {
+  BackgroundColor #D8E9FA
+  BorderColor #285A92
+  FontColor #173B65
+}
+skinparam participant {
+  BackgroundColor #E9DDF8
+  BorderColor #74539A
+  FontColor #432D66
+}
+skinparam database {
+  BackgroundColor #FCE0C9
+  BorderColor #A65320
+  FontColor #653511
+}
+skinparam sequence {
+  LifeLineBorderColor #61738B
+  LifeLineBackgroundColor #F8FAFC
+  GroupBackgroundColor #EAF2FA
+  GroupBorderColor #285A92
+  GroupHeaderFontColor #173B65
+}
+
+actor "Usuario" as Usuario
+participant "VistaPerfilUsuario" as VistaPerfil
+participant "ControladorAutenticacion" as Controlador
+participant "Sesion" as Sesion
+participant "Credencial" as Credencial
+participant "BitacoraAcceso" as Bitacora
+Usuario -> VistaPerfil : Ingresa contraseña actual\ny nueva contraseña
+VistaPerfil -> Controlador : cambiarContrasena(actual, nueva)
+Controlador -> Sesion : validarSesiónActiva()
+Sesion --> Controlador : idUsuario autenticado o rechazo
+alt Sesión no válida
+  Controlador --> VistaPerfil : Acceso denegado
+  VistaPerfil --> Usuario : Iniciar sesión
+else Sesión activa
+Controlador -> Credencial : validarContrasena(actual)
+Credencial --> Controlador : esValida
+alt Contraseña actual incorrecta
+  Controlador -> Bitacora : registrar("Cambio de contraseña fallido", exito=false)
+  Controlador --> VistaPerfil : Error de validación
+  VistaPerfil --> Usuario : Mensaje de error
+else Contraseña actual correcta
+  Controlador -> Controlador : validarFormato(nueva)
+  alt Nueva contraseña no cumple formato
+    Controlador -> Bitacora : registrar("Cambio de contraseña fallido", exito=false)
+    Controlador --> VistaPerfil : Error de formato
+    VistaPerfil --> Usuario : Mensaje de formato
+  else Nueva contraseña válida
+    Controlador -> Controlador : generarHash(nueva)
+    Controlador -> Credencial : actualizarHash(nuevoHash)
+    Credencial --> Controlador : Confirmación
+    Controlador -> Bitacora : registrar("Cambio de contraseña exitoso", exito=true)
+    Controlador --> VistaPerfil : Confirmación
+    VistaPerfil --> Usuario : Mensaje de éxito
+  end
+end
+end
+note over Usuario
+  Usuario = Alumno, Profesor,
+  ProfesorAplicador, Coordinador,
+  ControlEscolar, AdminEscolar,
+  Secretaria, Directivo
+end note
+@enduml

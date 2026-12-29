@@ -1,0 +1,62 @@
+@startuml
+title Actividad UC-03: Cambiar Contraseña
+
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam defaultFontColor #172B4D
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam ArrowColor #334E68
+skinparam note {
+  BackgroundColor #FFF3D6
+  BorderColor #A87824
+  FontColor #543B13
+}
+skinparam activity {
+  BackgroundColor #FFF0CF
+  BorderColor #A87824
+  FontColor #543B13
+  DiamondBackgroundColor #D8E9FA
+  DiamondBorderColor #285A92
+  DiamondFontColor #173B65
+  StartColor #285A92
+  EndColor #285A92
+}
+skinparam swimlane {
+  BorderColor #285A92
+  TitleBackgroundColor #D8E9FA
+  TitleFontColor #173B65
+}
+
+|Usuario|
+start
+:Acceder a VistaPerfilUsuario;
+:Ingresar contraseña actual\ny nueva contraseña;
+:Presionar "Actualizar contraseña";
+|Sistema|
+:Validar sesión activa y obtener idUsuario;
+if (¿Sesión válida?) then (No)
+  :Denegar acceso;
+  stop
+endif
+:Validar contraseña actual\ncontra hash almacenado;
+if (¿Contraseña actual correcta?) then (Sí)
+  :Validar formato de nueva contraseña;
+  if (¿Formato válido?) then (Sí)
+    :Generar nuevo hash criptográfico;
+    :Actualizar Credencial;
+    :Registrar cambio exitoso en BitacoraAcceso;
+    :Mostrar confirmación;
+    stop
+  else (No)
+    :Registrar cambio fallido en BitacoraAcceso;
+    :Mostrar error de formato;
+    stop
+  endif
+else (No)
+  :Registrar cambio fallido en BitacoraAcceso;
+  :Mostrar error de validación;
+  stop
+endif
+@enduml

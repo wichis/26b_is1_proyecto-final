@@ -1,0 +1,63 @@
+@startuml
+title Componentes UC-08: Descargar constancia de estudios (PDF)
+
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam defaultFontColor #172B4D
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam ArrowColor #334E68
+skinparam note {
+  BackgroundColor #FFF3D6
+  BorderColor #A87824
+  FontColor #543B13
+}
+skinparam actor {
+  BackgroundColor #D8E9FA
+  BorderColor #285A92
+  FontColor #173B65
+}
+skinparam component {
+  BackgroundColor #D8EFE6
+  BorderColor #217361
+  FontColor #164D42
+}
+skinparam database {
+  BackgroundColor #FCE0C9
+  BorderColor #A65320
+  FontColor #653511
+}
+skinparam rectangle {
+  BackgroundColor #EAF2FA
+  BorderColor #285A92
+  FontColor #173B65
+}
+
+actor "Alumno" as Alumno
+rectangle "Módulo 1: Alumnos" {
+  component "Interfaz Web" as UI
+  component "Controlador de Documentos" as CtrlDocs
+  component "Validador de Requisitos" as ValReq
+  component "Generador de PDF" as GenPDF
+  database "Base de Datos" as BD
+}
+rectangle "Módulos externos" {
+  component "Módulo 10:\nPeriodo" as Periodo
+  component "Módulo 2:\nInscripciones" as Inscripciones
+}
+CtrlDocs --> BD : resolver expediente por idUsuario de sesión
+Alumno --> UI : Solicita constancia
+UI --> CtrlDocs : generarConstancia()
+CtrlDocs --> ValReq : validarRequisitos()
+ValReq --> BD : verificar estatus ACTIVO
+ValReq --> Periodo : verificar periodo activo
+ValReq --> Inscripciones : verificar inscripción vigente
+ValReq --> CtrlDocs : Requisitos cumplidos
+CtrlDocs --> BD : reservar folio único
+CtrlDocs --> GenPDF : generarPDF(idAlumno, folio)
+GenPDF --> CtrlDocs : PDF generado
+CtrlDocs --> BD : registrar CONSTANCIA_ESTUDIOS
+CtrlDocs --> UI : PDF generado
+UI --> Alumno : Descarga del PDF
+@enduml

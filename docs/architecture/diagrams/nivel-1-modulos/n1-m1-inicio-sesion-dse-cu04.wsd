@@ -1,0 +1,91 @@
+@startuml
+title Secuencia UC-04: Recuperar Contraseña
+
+skinparam backgroundColor #F8FAFC
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 12
+skinparam defaultFontColor #172B4D
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam ArrowColor #334E68
+skinparam note {
+  BackgroundColor #FFF3D6
+  BorderColor #A87824
+  FontColor #543B13
+}
+skinparam sequenceMessageAlign center
+skinparam actor {
+  BackgroundColor #D8E9FA
+  BorderColor #285A92
+  FontColor #173B65
+}
+skinparam participant {
+  BackgroundColor #E9DDF8
+  BorderColor #74539A
+  FontColor #432D66
+}
+skinparam database {
+  BackgroundColor #FCE0C9
+  BorderColor #A65320
+  FontColor #653511
+}
+skinparam sequence {
+  LifeLineBorderColor #61738B
+  LifeLineBackgroundColor #F8FAFC
+  GroupBackgroundColor #EAF2FA
+  GroupBorderColor #285A92
+  GroupHeaderFontColor #173B65
+}
+
+actor "Usuario" as Usuario
+participant "VistaRecuperacionContrasena" as VistaRec
+participant "ControladorAutenticacion" as Controlador
+participant "Usuario\n(Módulo 11)" as UsuarioM11
+participant "TokenRecuperacion" as Token
+participant "ServicioCorreoSMTP" as SMTP
+participant "Credencial" as Credencial
+participant "BitacoraAcceso" as Bitacora
+participant "VistaLogin" as VistaLogin
+Usuario -> VistaRec : Ingresa correo y presiona "Enviar código"
+VistaRec -> Controlador : recuperarContrasena(correo)
+Controlador -> UsuarioM11 : consultarUsuario(correo)
+UsuarioM11 --> Controlador : Usuario o no encontrado
+alt Cuenta existe y está Habilitada
+  Controlador -> Token : generar(idUsuario)
+  Token --> Controlador : código de un solo uso
+  Controlador -> SMTP : enviarCorreo(correo, codigo)
+  Controlador -> Bitacora : registrar("Recuperación solicitada", exito=true)
+else Cuenta inexistente o deshabilitada
+  Controlador -> Bitacora : registrar("Recuperación fallida", exito=false)
+end
+Controlador --> VistaRec : Mensaje genérico (RNF-02)
+VistaRec --> Usuario : Si el correo está registrado, recibirá un código
+Usuario -> VistaRec : Ingresa código y nueva contraseña
+VistaRec -> Controlador : restablecerContrasena(correo, codigo, nueva)
+Controlador -> UsuarioM11 : consultarUsuario(correo)
+UsuarioM11 --> Controlador : Usuario o no encontrado
+Controlador -> Token : esValido(idUsuario, codigo)
+Token --> Controlador : vigente, no usado y asociado a la cuenta
+alt Cuenta no habilitada o token inválido, usado o expirado
+  Controlador -> Bitacora : registrar("Recuperación fallida", exito=false)
+  Controlador --> VistaRec : Solicitud no válida
+  VistaRec --> Usuario : Mensaje genérico de error
+else Cuenta habilitada y token válido
+  Controlador -> Controlador : validarFormato(nueva)
+  alt Formato inválido
+    Controlador -> Bitacora : registrar("Recuperación fallida", exito=false)
+    Controlador --> VistaRec : Error de formato
+    VistaRec --> Usuario : Corregir contraseña
+  else Formato válido
+    group Transacción atómica y consumo único
+      Controlador -> Controlador : generarHash(nueva)
+      Controlador -> Credencial : actualizarHash(nuevoHash)
+      Controlador -> Token : marcarUsado()
+    end
+    Controlador -> Bitacora : registrar("Recuperación exitosa", exito=true)
+    Controlador --> VistaRec : Contraseña restablecida
+    VistaRec -> VistaLogin : redirigir()
+    VistaLogin --> Usuario : VistaLogin
+  end
+end
+@enduml
